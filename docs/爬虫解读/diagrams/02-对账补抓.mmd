@@ -1,0 +1,21 @@
+flowchart TB
+    A["get_creators_and_videos(sec_user_id)"]:::orch --> B["get_user_info → user.aweme_count"]:::req
+    B --> C["get_all_user_aweme_posts<br/>max_cursor 翻页"]:::req
+    C --> D{"has_more=1 但列表为空?"}:::dec
+    D -->|连续 2 页| D1["抛 DataFetchError<br/>疑似限流 / 登录态失效"]:::stop
+    D -->|否| E["本轮实际抓到 N 条"]:::step
+    E --> F{"N < aweme_count?"}:::dec
+    F -->|否| OK["对账通过"]:::ok
+    F -->|是| G["再走一轮翻页<br/>只对新增 id 抓详情"]:::wait
+    G --> H["仍不足 → 打日志<br/>私密 / 审核中 / 限流"]:::warn
+    H --> I["给出补救命令<br/>--type detail --specified_id 作品ID"]:::note
+
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef req fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef stop fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef ok fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef wait fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef warn fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef note fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B

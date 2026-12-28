@@ -1,0 +1,32 @@
+flowchart TB
+    S(["DouYinCrawler.start()"]):::entry --> B["浏览器：CDP 优先（默认），失败回退 Playwright 持久化上下文<br/>goto douyin.com，UA 取 navigator.userAgent"]:::step
+    B --> C["create_douyin_client<br/>cookie + x-tt-argus + uifid"]:::req
+    C --> P{"pong 严格模式<br/>sessionid / sid_tt"}:::dec
+    P -->|缺| P1["DouYinLogin.begin 扫码（含滑块）<br/>→ update_cookies"]:::warn
+    P1 --> T
+    P -->|齐| T{"CRAWLER_TYPE"}:::dec
+    T -->|search| S1["offset = page*10-10，count=15"]:::orch
+    T -->|detail| S2["aweme_id 批量，Semaphore 限并发"]:::orch
+    T -->|creator| S3["主页 sec_user_id<br/>post 列表 + 对账补抓"]:::orch
+    S1 --> D["详情：uifid + verifyFp + fp<br/>del Origin + a_bogus"]:::req
+    S2 --> D
+    S3 --> D
+    D --> D1{"aweme_id 为空?"}:::dec
+    D1 -->|是| D2["跳过并记日志"]:::note
+    D1 -->|否| CM["评论 comment/list 按 cursor 翻页<br/>可选 comment/list/reply 二级"]:::req
+    D2 --> ST
+    CM --> ST["store 落库 + 媒体"]:::store
+    ST --> SL["polite_sleep 2~6s"]:::wait
+    SL --> RK{"RiskControlError?"}:::dec
+    RK -->|是| END["本轮中止，已抓数据保留"]:::stop
+
+    classDef entry fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef req fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef store fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef warn fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef wait fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef stop fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B
+    classDef note fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F

@@ -1,0 +1,22 @@
+flowchart TB
+    A["请求第 1 页：offset 不传"]:::req --> B["响应 paging.next<br/>?offset=456770961_10125996085_0"]:::req
+    B --> C["extract_offset()<br/>urlparse + parse_qs 取 offset"]:::sign
+    C --> D{"prev_offset == offset?"}:::dec
+    D -->|是| D1["break：服务端原地打转"]:::stop
+    D -->|否| E["用新 offset 请求下一页"]:::req
+    E --> F{"comments 为空?"}:::dec
+    F -->|是| F1["break"]:::stop
+    F -->|否| G{"paging.is_end?"}:::dec
+    G -->|是| G1["break"]:::stop
+    G -->|否| H["上一页 offset = 当前 offset<br/>继续循环"]:::step
+    H --> A
+
+    N["404 响应"]:::warn --> N1["返回 {}：内容无评论，不是失败"]:::note
+
+    classDef req fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef sign fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef stop fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef warn fill:#FFF6E8,stroke:#C9922F,color:#4A3308
+    classDef note fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B

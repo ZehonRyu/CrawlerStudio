@@ -1,0 +1,22 @@
+flowchart TB
+    A["download_media(video_id, aid, cid)"]:::entry --> B{"ffmpeg 可用?"}:::dec
+    B -->|否| B1["fnval=1<br/>mp4 直链，一次请求"]:::step
+    B -->|是| B2["fnval=4048（DASH）<br/>音视频分轨"]:::step
+    B2 --> C["pick_video_stream<br/>id ≤ BILI_QN，编码优先 AVC"]:::media
+    C --> D["尝试下载当前档"]:::media
+    D --> E{"成功?"}:::dec
+    E -->|是| OK["video.mp4"]:::ok
+    E -->|否（CDN 403）| F["next_lower_quality<br/>降到下一档"]:::wait
+    F --> D
+    B1 --> G["durl 直链下载<br/>stem 用 video-durl 区分"]:::media
+    G --> H{"分段数 > 1?"}:::dec
+    H -->|是| H1["只下最大一段并警告<br/>换成 DASH 才完整"]:::warn
+    H -->|否| OK2["video-durl.mp4"]:::ok
+
+    classDef entry fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef media fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef wait fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef warn fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef ok fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16

@@ -1,0 +1,17 @@
+flowchart TB
+    A["request() 拿到响应"]:::req --> B{"能 json 解析?"}:::dec
+    B -->|是| C{"ok 字段"}:::dec
+    C -->|1| OK["返回 data"]:::ok
+    C -->|0 或其它| E1["抛 DataFetchError(msg)"]:::warn
+    B -->|否（432 HTML 拦截页）| D["playwright_page.goto(m.weibo.cn)<br/>sleep 2s → update_cookies"]:::step
+    D --> R{"tenacity 重试 5 次<br/>wait_fixed(3)"}:::wait
+    R -->|仍失败| E2["抛 DataFetchError"]:::stop
+    R -->|成功| A
+
+    classDef req fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef warn fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef wait fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef stop fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef ok fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16

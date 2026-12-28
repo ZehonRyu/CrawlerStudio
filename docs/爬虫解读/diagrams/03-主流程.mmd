@@ -1,0 +1,34 @@
+flowchart TB
+    S(["KuaishouCrawler.start()"]):::entry --> G["goto kuaishou.com?isHome=1<br/>注入 KS_SIGN_CAPTURE_SCRIPT（必须先注入）"]:::step
+    G --> C["create_ks_client<br/>cookie 抄进 headers"]:::req
+    C --> P{"pong: visionProfileUserList<br/>result == 1?"}:::dec
+    P -->|否| P1["KuaiShouLogin.begin<br/>扫码（passToken 判定）"]:::warn
+    P1 --> P2["update_cookies"]:::step
+    P2 --> T
+    P -->|是| T{"CRAWLER_TYPE"}:::dec
+
+    T -->|search| S1["ClientGraphqlSearchNote<br/>pcursor = 页码字符串"]:::orch
+    T -->|detail| S2["visionVideoDetail<br/>photo 为空则跳过"]:::orch
+    T -->|creator| S3["/rest/v/profile/feed<br/>pcursor 翻到 no_more"]:::orch
+
+    S1 --> SG["REST v2 需要 __NS_hxfalcon<br/>page.$encode 现算，每次重试重算"]:::sign
+    S3 --> SG
+    S2 --> D["visionVideoDetail 返回<br/>photo / author"]
+    SG --> V["视频详情"]
+    V --> CM["评论 photo/comment/list<br/>pcursorV2"]
+    D --> CM
+    CM --> CM2{"ENABLE_GET_SUB_COMMENTS"}:::dec
+    CM2 -->|是| CM3["photo/comment/sublist"]:::req
+    CM2 -->|否| ST
+    CM3 --> ST["store + 媒体"]:::store
+    ST --> SL["CRAWLER_MAX_SLEEP_SEC + random(1,3)"]:::wait
+
+    classDef entry fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef req fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef sign fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef store fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef warn fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef wait fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F

@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    participant C as KuaishouClient
+    participant P as Playwright Page（快手页面）
+    participant S as 快手接口
+
+    C->>P: wait_for_function(!!window.__ks_realm, 15s)
+    alt 未捕获到 realm
+        P->>P: page.reload()
+        C->>P: 再等 20s
+    end
+    Note over P: 页面启动时往某对象写 caver<br/>setter 检出 $encode / $getCatVersion<br/>即把该对象存进 window.__ks_realm
+    C->>P: page.evaluate($encode([{url, query, requestBody}]))
+    P-->>C: sign（__NS_hxfalcon）
+    C->>S: POST /rest/v/search/feed?__NS_hxfalcon=...&caver=2
+    S-->>C: {result: 1 | 2 | 50}
+    alt result = 2（限流）
+        C->>C: 退避 5·2^n + 抖动
+        C->>P: 重新算签名（签名绑定内容与时间窗口）
+        C->>S: 重试
+    else result = 50（未签名）
+        C->>C: 抛 DataFetchError，不静默跳过
+    end

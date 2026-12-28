@@ -1,0 +1,24 @@
+flowchart TB
+    A["三条入口"]:::orch
+    A --> A1["搜索结果 items[i]<br/>xsec_token + xsec_source=pc_search"]:::src
+    A --> A2["主页 user_posted notes[i]<br/>xsec_token"]:::src
+    A --> A3["分享链接 ?xsec_token="]:::src
+
+    A1 --> D["/api/sns/web/v1/feed<br/>source_note_id + xsec_token"]
+    A2 --> D
+    A3 --> D
+
+    D --> D1{"返回 success?"}:::dec
+    D1 -->|空 / 报错| F["兜底：GET 页面 HTML<br/>解析 __INITIAL_STATE__"]:::warn
+    D1 -->|有数据| K["note_detail.update(xsec_token, xsec_source)"]:::step
+    F --> K
+    K --> C["评论接口<br/>/v2/comment/page 也需要 token"]:::req
+    K --> S["落库时一并保存 xsec_token"]:::store
+
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef src fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef req fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef warn fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef store fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F

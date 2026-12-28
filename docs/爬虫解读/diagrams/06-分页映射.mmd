@@ -1,0 +1,16 @@
+flowchart TB
+    A["命令层 page_number<br/>从 1 开始"]:::step --> B["每轮 +30"]:::step
+    B --> C["接口层 pn = page_num // 30 + 1"]:::sign
+    C --> D["frs/page_pc 第 pn 页<br/>30 条/页"]:::req
+    D --> E{"is_end / 空列表?"}:::dec
+    E -->|是| END["结束"]:::stop
+    E -->|否| B
+
+    A2["楼层评论 pn<br/>从 1 到 note.total_replay_page"]:::step --> A3["page_pc?pn=N"]:::req
+    A3 --> A4["二级评论页数 = sub_comment_count // 10 + 1"]:::sign
+
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef sign fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef req fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef stop fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B

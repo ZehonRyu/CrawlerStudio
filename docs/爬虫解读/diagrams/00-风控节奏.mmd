@@ -1,0 +1,36 @@
+flowchart TD
+    A["发起一次接口请求"]:::step --> B["_refresh_proxy_if_expired()<br/>代理过期则换 IP"]:::step
+    B --> C["client.request()"]:::req
+    C --> D{"HTTP 状态码"}
+
+    D -->|200| E{"body 形态"}
+    D -->|403 / 429| R1["计一次风控命中"]:::warn
+    D -->|401| R2["抛 PlatformAccessError<br/>不重试"]:::stop
+    D -->|461 / 471| R3["验证码页<br/>抛异常中止"]:::stop
+
+    E -->|正常 JSON| F{"业务字段"}
+    E -->|空 / blocked| R1
+    E -->|含风控关键词| R1
+    E -->|非 JSON 且无语义| N1["当网络错误处理"]:::warn
+
+    F -->|status_code=0 / ok=1 / result=1| OK["返回数据"]:::ok
+    F -->|风控码<br/>300011 / 300012 / result:50| R1
+    F -->|业务码异常| N1
+
+    R1 --> G{"连续命中 ≥<br/>CRAWLER_RISK_MAX_HITS ?"}
+    G -->|是| STOP["抛 RiskControlError<br/>本轮中止，已抓数据保留"]:::stop
+    G -->|否| H["退避等待<br/>backoff × 2^(n-1) × 抖动"]:::wait
+
+    N1 --> H
+    H --> I{"重试次数 ≥<br/>CRAWLER_REQUEST_MAX_RETRIES ?"}
+    I -->|否| C
+    I -->|是| J["抛 DataFetchError<br/>上层单条跳过"]:::warn
+
+    OK --> Z["命中成功<br/>风控计数清零"]:::ok
+
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef req fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef warn fill:#FFF6E8,stroke:#C9922F,color:#4A3308
+    classDef stop fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef wait fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef ok fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16

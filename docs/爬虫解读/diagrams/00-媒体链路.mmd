@@ -1,0 +1,22 @@
+flowchart TB
+    A["media.py: build_media_items()<br/>算出 content_id / stem / url / backups"]:::orch --> B{"ENABLE_GET_MEDIA ?"}:::dec
+    B -->|否| B1["跳过"]:::note
+    B -->|是| C["MediaDownloader.download_all()<br/>Referer + UA，不转发 Cookie"]:::media
+    C --> D{"目标文件已存在?"}:::dec
+    D -->|是| D1["跳过（B站低清陷阱来源）"]:::warn
+    D -->|否| E{"下载结果"}:::dec
+    E -->|403/404 等致命码| E1["不重试，换下一个"]:::stop
+    E -->|超时 / 5xx| E2["换 backup_urls（≤3）<br/>退避重试"]:::wait
+    E -->|成功| F{"is_dash?"}:::dec
+    F -->|是| F1["ffmpeg 合流"]:::media
+    F -->|否| G["落盘<br/>{data}/{平台短名}/media/{内容ID}/{stem}.{ext}"]:::path
+    F1 --> G
+
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef media fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef path fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef warn fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef stop fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef wait fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef note fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B

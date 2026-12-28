@@ -1,0 +1,38 @@
+flowchart TB
+    S(["BilibiliCrawler.start()"]):::entry --> B["浏览器（channel=chrome）<br/>goto bilibili.com"]:::step
+    B --> C["create_bilibili_client<br/>UA + Cookie + Origin/Referer"]:::req
+    C --> P{"pong: /x/web-interface/nav<br/>data.isLogin"}:::dec
+    P -->|否| P1["BilibiliLogin.begin<br/>扫码（SESSDATA 必须变化）"]:::warn
+    P1 --> P2["update_cookies → 再 pong"]:::step
+    P2 --> P3{"仍失败?"}:::dec
+    P3 -->|是| P4["sys.exit(1)<br/>防止静默 480P"]:::stop
+    P3 -->|否| T
+    P -->|是| T{"CRAWLER_TYPE"}:::dec
+
+    T -->|search| S1{"BILI_SEARCH_MODE"}:::dec
+    S1 -->|normal| S1a["page 1..N，每页 20"]:::orch
+    S1 -->|all_in_time_range| S1b["按天构造 pubtime 区间"]:::orch
+    S1 -->|daily_limit_in_time_range| S1c["每天 ≤ MAX_NOTES_PER_DAY(1)"]:::orch
+
+    S1a --> D["view/detail<br/>不做 WBI 签名"]
+    S1b --> D
+    S1c --> D
+    T -->|detail| D
+    T -->|creator| S3["space/arc/search<br/>pn 翻页"]
+    S3 --> D
+
+    D --> PURL["playurl（WBI 签名）<br/>fnval 先判 ffmpeg"]:::req
+    PURL --> M["选流 → 逐档降级 → durl 兜底"]:::media
+    D --> CM["reply/wbi/main<br/>next 游标 + 置顶合并"]:::req
+    M --> ST["store + 媒体落盘"]:::store
+    CM --> ST
+
+    classDef entry fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef req fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef media fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef store fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef warn fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef stop fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F

@@ -1,0 +1,27 @@
+flowchart TB
+    S(["WeiboCrawler.start()"]):::entry --> G["手机 UA + channel=chrome<br/>goto www.weibo.com"]:::step
+    G --> C["create_weibo_client<br/>cookie 只从 m.weibo.cn 取"]:::req
+    C --> P{"pong: /api/config<br/>data.login"}:::dec
+    P -->|否| P1["WeiboLogin.begin<br/>扫码 → goto m.weibo.cn"]:::warn
+    P1 --> P2["重新 update_cookies"]:::step
+    P2 --> T
+    P -->|是| T{"CRAWLER_TYPE"}:::dec
+
+    T -->|search| S1["containerid=100103type={类型}&q={词}<br/>page 翻页，每页 10 估算"]:::orch
+    T -->|detail| S2["/detail/{id} HTML<br/>正则抠 $render_data"]:::orch
+    T -->|creator| S3["100505 资料 → 107603 微博列表<br/>since_id 翻页"]:::orch
+
+    S1 --> F["filter_search_result_card<br/>只留 card_type=9（含 card_group）"]:::step
+    F --> L{"isLongText 且开启全文?"}:::dec
+    L -->|是| L1["再请求一次详情，整体替换 mblog<br/>风控成本翻倍"]:::warn
+    L -->|否| CM
+    L1 --> CM["评论 hotflow<br/>max_id / max_id_type，Referer=详情页"]:::req
+    CM --> ST["store + 媒体（图床改 i1.wp.com）"]:::store
+
+    classDef entry fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef req fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef store fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef warn fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F

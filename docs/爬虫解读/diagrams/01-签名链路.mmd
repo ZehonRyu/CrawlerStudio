@@ -1,0 +1,18 @@
+flowchart TB
+    A(["输入：uri + payload + cookie_dict"]):::inp --> B{"GET 还是 POST"}:::dec
+    B -->|POST| B1["xhshow.sign_headers_post<br/>→ X-S / X-T / x-S-Common / X-B3-Traceid"]:::sign
+    B -->|GET| B2["_build_query_string()<br/>quote(value, safe=',') 拼参数<br/>xhshow.sign_headers_get"]:::sign
+    B1 --> C["headers.update(...) 后发请求"]:::req
+    B2 --> C
+    C --> D{"状态 / 业务码"}:::dec
+    D -->|200 且 success| OK["json()"]:::ok
+    D -->|461 / 471| D1["读 Verifytype / Verifyuuid<br/>需要人工验证"]:::bad
+    D -->|401/403/429| D2["PlatformAccessError"]:::bad
+    D -->|code 300012| D3["IPBlockError（IP 被限）"]:::bad
+
+    classDef inp fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef sign fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef req fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef ok fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef bad fill:#FDECEC,stroke:#C0524F,color:#5A1A18

@@ -1,0 +1,12 @@
+flowchart TB
+    A(["请求参数 dict"]):::inp --> B["补公共参数<br/>subapp_type = pc<br/>_client_type = 20"]:::step
+    B --> C["剔除 sign / sig 与值为 None 的键"]:::step
+    C --> D["按 key 排序 → key=value 直接拼接<br/>末尾追加 PC_SIGN_SECRET"]:::step
+    D --> E["md5 小写 = sign，同时带 tbs<br/>（/c/s/pc/sync 拿）"]:::step
+    E --> F["浏览器内 fetch(url, credentials:'include')<br/>不经过 httpx，只求过网关"]:::ok
+    G(["error_code 兜底读 no"]):::note -.-> F
+
+    classDef inp fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef step fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef ok fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef note fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B

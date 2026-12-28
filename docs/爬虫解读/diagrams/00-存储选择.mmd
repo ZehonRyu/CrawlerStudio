@@ -1,0 +1,17 @@
+flowchart TD
+    CFG["config.SAVE_DATA_OPTION"]:::dec --> F1["文件类<br/>csv / json / jsonl"]:::store
+    CFG --> F2["数据库类<br/>db / postgres / sqlite / mongodb"]:::store
+    CFG --> F3["Excel 类<br/>内存攒批，收尾统一 flush_all"]:::store
+
+    F1 --> P1["{SAVE_DATA_PATH 或 data}/{platform}/{文件类型}/<br/>{crawler_type}_{item_type}_{YYYY-MM-DD}.{ext}"]:::path
+    F2 --> P2["14 张表：{平台}_{内容} / {平台}_{内容}_comment<br/>（B站多一张 bilibili_up_dynamic）"]:::path
+    F3 --> P3["{data}/{platform}/{platform}_{crawler_type}_{时间戳}.xlsx<br/>sheet：Contents / Comments / Creators"]:::path
+
+    P1 --> N1["jsonl 逐行追加最稳<br/>json 每写一条重写整个文件"]:::note
+    P2 --> N2["主键去重：同 id 走 update 而不是 insert"]:::note
+    P3 --> N3["flush_all() 落盘后清空单例缓存<br/>所以同一进程只能 flush 一次"]:::note
+
+    classDef dec fill:#FFF6E8,stroke:#C9922F,color:#4A3308
+    classDef store fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef path fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef note fill:#F7F9FC,stroke:#B9C6D6,color:#41525F

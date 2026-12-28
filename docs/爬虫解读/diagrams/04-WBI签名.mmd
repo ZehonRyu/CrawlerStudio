@@ -1,0 +1,13 @@
+flowchart TB
+    A(["请求参数 dict"]):::inp --> B["过滤 value 为 None 的键<br/>（空 dict 直接返回 {}）"]:::step
+    B --> C["wts = 当前 unix 时间戳<br/>塞进参数"]:::step
+    C --> D["按 key 升序排序<br/>剔除值里的 ! ' ( ) * 五个字符"]:::step
+    D --> E["urlencode(query) + salt → md5 = w_rid"]:::step
+    E --> F["GET /x/web-interface/wbi/search/type<br/>?…&amp;w_rid=…&amp;wts=…"]:::ok
+    G(["img_key / sub_key<br/>优先读 localStorage 的 wbi_img_urls<br/>读不到才请求 nav 接口"]):::note -.-> E
+    H(["salt = (img_key+sub_key) 按 64 位置映射表重排<br/>取前 32 位"]):::note -.-> E
+
+    classDef inp fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef step fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef ok fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef note fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B

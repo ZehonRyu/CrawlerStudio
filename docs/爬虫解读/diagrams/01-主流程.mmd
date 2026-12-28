@@ -1,0 +1,28 @@
+flowchart TB
+    S(["XiaoHongShuCrawler.start()"]):::entry --> A["代理（可选）+ 浏览器<br/>CDP 优先，否则 Playwright + stealth<br/>new_page → goto 首页拿 web_session / a1"]:::step
+    A --> C["create_xhs_client<br/>cookie 抄进 headers + 固定 UA"]:::req
+    C --> D{"pong: /user/selfinfo"}:::dec
+    D -->|未登录| D1["Login.begin（扫码/手机号/cookie）<br/>→ update_cookies"]:::warn
+    D1 --> T
+    D -->|已登录| T{"CRAWLER_TYPE"}:::dec
+    T -->|search| S1["关键词循环<br/>每词一个 search_id<br/>一页 20 条，过滤 rec_query/hot_query"]:::orch
+    T -->|detail| S2["URL → note_id + xsec_token"]:::orch
+    T -->|creator| S3["主页 HTML → 作品列表"]:::orch
+    S1 --> N["每条走 feed 详情<br/>带上 search 里的 xsec_token"]:::req
+    S2 --> N
+    S3 --> N
+    N --> N1{"详情为空?"}:::dec
+    N1 -->|是| N2["回退 HTML 页解析<br/>window.__INITIAL_STATE__"]:::warn
+    N1 -->|否| CM
+    N2 --> CM["评论 comment/page 翻 cursor<br/>可选 comment/sub/page 二级"]:::req
+    CM --> ST["store：笔记 / 评论 / 媒体"]:::store
+    ST --> SL["asyncio.sleep(2)<br/>固定节奏，非随机"]:::wait
+
+    classDef entry fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef req fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef store fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef warn fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef wait fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F

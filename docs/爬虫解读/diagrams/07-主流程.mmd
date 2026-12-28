@@ -1,0 +1,27 @@
+flowchart TB
+    S(["ZhihuCrawler.start()"]):::entry --> G["goto www.zhihu.com<br/>CDP 不传 UA，保留真实指纹"]:::step
+    G --> C["create_zhihu_client<br/>x-zse-93 / x-api-version / referer"]:::req
+    C --> P{"pong: /api/v4/me<br/>uid 且 name"}:::dec
+    P -->|否| P1["ZhiHuLogin.begin<br/>canvas 二维码"]:::warn
+    P1 --> P2["update_cookies"]:::step
+    P2 --> S2
+    P -->|是| S2["goto /search?q=python…<br/>等 5 秒再 update_cookies"]:::step
+    S2 --> T{"CRAWLER_TYPE"}:::dec
+
+    T -->|search| S1["search_v3 offset=(page-1)*20"]:::orch
+    T -->|detail| S3["judge_zhihu_url<br/>answer / article / zvideo"]:::orch
+    T -->|creator| S4["people HTML → js-initialData<br/>默认只抓回答"]:::orch
+
+    S1 --> D["search_result / zvideo → object<br/>按 type 分派"]
+    S3 --> D
+    S4 --> D
+    D --> CM["comment_v5 root_comment<br/>offset 取自 paging.next"]
+    CM --> ST["store：model_dump<br/>创作者也会落库"]:::store
+
+    classDef entry fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef req fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef store fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef warn fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F

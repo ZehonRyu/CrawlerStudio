@@ -1,0 +1,14 @@
+flowchart LR
+    K1["100103type={类型}&q={关键词}"]:::id --> R1["搜索结果 cards"]:::req
+    K2["100505{uid}"]:::id --> R2["博主资料卡"]:::req
+    K3["107603{uid}"]:::id --> R3["博主微博列表 since_id"]:::req
+    K4["cookie M_WEIBOCN_PARAMS<br/>里的 fid / lfid"]:::id --> R4["get_creator_container_info<br/>（现役 core 仍用 107603 硬拼）"]:::note
+
+    R1 --> F["只要 card_type=9<br/>真微博可能藏在 card_group"]:::step
+    F --> L["每页约 10 条，实际不固定"]:::warn
+
+    classDef id fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef req fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef step fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef warn fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef note fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B

@@ -1,0 +1,18 @@
+flowchart TB
+    A(["输入：带 query 的完整 url + cookie 串"]):::inp --> B["help.sign(url, cookies)<br/>execjs 编译 libs/zhihu.js（全局只编译一次）"]:::sign
+    B --> C["调 get_sign(url, cookies)"]:::sign
+    C --> D["产出 x-zst-81 / x-zse-96<br/>写进请求头"]:::sign
+    E(["前置条件：cookie 里必须有 d_c0<br/>没有就直接抛异常"]):::bad -.-> B
+    D --> F["client.get / post → httpx 发出"]:::req
+    F --> G{"HTTP 状态"}:::dec
+    G -->|200| OK["json()；有 error 字段则抛 DataFetchError"]:::ok
+    G -->|403| G1["ForbiddenError"]:::bad
+    G -->|404| G2["返回 {}（没有评论的问答也返 404）"]:::note
+
+    classDef inp fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef sign fill:#F1ECFB,stroke:#7A5FB5,color:#2A1D4A
+    classDef req fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef ok fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef bad fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef note fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B

@@ -1,0 +1,24 @@
+flowchart TB
+    S(["python main.py --platform xhs --type search"]):::entry --> A["cmd_arg 解析<br/>覆盖 config.* 全局变量"]:::entry
+    A --> B{"--init_db 或<br/>数据库保存模式?"}:::dec
+    B -->|是| B1["db.init_db 建表<br/>（--init_db 则建完即退出）"]:::step
+    B1 --> C
+    B -->|否| C["CrawlerFactory.create_crawler<br/>→ core.start()"]:::orch
+    C --> D["代理（可选）+ 浏览器<br/>CDP 优先，失败回退 Playwright<br/>goto 首页养 cookie"]:::step
+    D --> E["create_client<br/>浏览器 cookie 抄进请求头"]:::req
+    E --> F{"pong() 登录态?"}:::dec
+    F -->|否| F1["Login.begin → update_cookies<br/>扫码 / 手机号 / cookie"]:::warn
+    F1 --> G
+    F -->|是| G{"CRAWLER_TYPE"}:::dec
+    G --> H["search / detail / creator<br/>抓一条就立刻 store 一条"]:::orch
+    H --> I["收尾：Excel flush<br/>作品清单（仅抖音）<br/>词云（仅 json/jsonl）"]:::store
+    I --> J["Ctrl+C → app_runner<br/>15 秒内清理浏览器进程"]:::note
+
+    classDef entry fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef req fill:#FFF1DC,stroke:#C9922F,color:#4A3308
+    classDef store fill:#E6F4F7,stroke:#3D8B9C,color:#0F2F36
+    classDef step fill:#FFFFFF,stroke:#B9C6D6,color:#41525F
+    classDef warn fill:#FDECEC,stroke:#C0524F,color:#5A1A18
+    classDef dec fill:#F7F9FC,stroke:#B9C6D6,color:#41525F
+    classDef note fill:#F3F3F3,stroke:#9AA5B1,color:#5A6B7B

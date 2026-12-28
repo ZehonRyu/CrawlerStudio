@@ -1,0 +1,12 @@
+flowchart TB
+    A["① 第一道：边缘网关"]:::gate --> A1["x-tt-argus: 1<br/>uifid = cookie UIFID / UIFID_TEMP"]:::gate
+    A1 --> B["② 第二道：参数签名"]:::gate
+    B --> B1["__process_req_params<br/>20+ 指纹参数（webid / msToken / screen）<br/>+ a_bogus = execjs(libs/douyin.js)"]:::gate
+    B1 --> C["③ 第三道：详情专用配对"]:::gate
+    C --> C1["verifyFp = fp = cookie s_v_web_id<br/>删除 Origin 头"]:::gate
+    C1 --> OK["请求放行"]:::ok
+    C1 --> X["任一缺失：403 / Signature Not Found / 空响应"]:::bad
+
+    classDef gate fill:#EAF2FF,stroke:#4A7EBB,color:#14304F
+    classDef ok fill:#E8F3E4,stroke:#6E9C5A,color:#1F3A16
+    classDef bad fill:#FDECEC,stroke:#C0524F,color:#5A1A18

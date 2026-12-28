@@ -1,0 +1,19 @@
+flowchart LR
+    A["① 入口<br/>main.py · cmd_arg<br/><i>选平台 / 覆盖 config</i>"]:::entry
+    B["② 编排<br/>core.py<br/><i>代理→浏览器→登录→分发</i>"]:::orch
+    C["③ 请求<br/>client.py<br/><i>签名 · httpx · 退避</i>"]:::req
+    D["④ 解析<br/>help.py<br/><i>JSON → 统一模型</i>"]:::parse
+    E["⑤ 落地<br/>store/ · media_downloader/<br/><i>7 种后端 + 媒体目录</i>"]:::store
+    Z["公共层：CDP 浏览器 ／ 代理池 ／ 随机节奏 ／ contextvars ／ 日志"]:::common
+
+    A --> B --> C --> D --> E
+    Z -.复用.-> B
+    Z -.复用.-> C
+    Z -.复用.-> E
+
+    classDef entry fill:#EAF2FF,stroke:#4A7EBB,stroke-width:1.5px,color:#14304F
+    classDef orch fill:#E8F3E4,stroke:#6E9C5A,stroke-width:1.5px,color:#1F3A16
+    classDef req fill:#FFF1DC,stroke:#C9922F,stroke-width:1.5px,color:#4A3308
+    classDef parse fill:#F1ECFB,stroke:#7A5FB5,stroke-width:1.5px,color:#2A1D4A
+    classDef store fill:#E6F4F7,stroke:#3D8B9C,stroke-width:1.5px,color:#0F2F36
+    classDef common fill:#F7F9FC,stroke:#B9C6D6,stroke-width:1px,color:#41525F
