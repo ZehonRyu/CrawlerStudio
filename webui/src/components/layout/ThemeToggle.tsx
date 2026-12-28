@@ -24,13 +24,13 @@ export function ThemeToggle() {
 
   return (
     <Select value={theme} onValueChange={(value: Theme) => setTheme(value)}>
-      <SelectTrigger className="w-20 h-7 text-xs font-mono border-cyber-border-subtle bg-cyber-bg-tertiary/50 hover:border-cyber-neon-cyan/50 transition-colors">
+      <SelectTrigger className="h-8 w-[88px] rounded-full border-cyber-border-subtle bg-cyber-bg-panel/70 px-3 text-xs font-sans font-medium text-cyber-text-secondary transition-colors hover:border-cyber-neon-cyan/40 hover:text-cyber-text-primary">
         <Icon className="w-3 h-3 mr-1 text-cyber-text-secondary" />
         <SelectValue>{currentTheme.label}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {themes.map(({ value, label, icon: ItemIcon }) => (
-          <SelectItem key={value} value={value} className="text-xs font-mono">
+          <SelectItem key={value} value={value} className="text-xs font-sans">
             <div className="flex items-center gap-2">
               <ItemIcon className="w-3 h-3" />
               {label}

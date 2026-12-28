@@ -20,13 +20,13 @@ export function LanguageSwitch() {
 
   return (
     <Select value={i18n.language} onValueChange={(lang) => i18n.changeLanguage(lang)}>
-      <SelectTrigger className="w-20 h-7 text-xs font-mono border-cyber-border-subtle bg-cyber-bg-tertiary/50 hover:border-cyber-neon-cyan/50 transition-colors">
+      <SelectTrigger className="h-8 w-[84px] rounded-full border-cyber-border-subtle bg-cyber-bg-panel/70 px-3 text-xs font-sans font-medium text-cyber-text-secondary transition-colors hover:border-cyber-neon-cyan/40 hover:text-cyber-text-primary">
         <Globe className="w-3 h-3 mr-1 text-cyber-text-secondary" />
         <SelectValue>{currentLang.label}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {languages.map((lang) => (
-          <SelectItem key={lang.code} value={lang.code} className="text-xs font-mono">
+          <SelectItem key={lang.code} value={lang.code} className="text-xs font-sans">
             {lang.label}
           </SelectItem>
         ))}

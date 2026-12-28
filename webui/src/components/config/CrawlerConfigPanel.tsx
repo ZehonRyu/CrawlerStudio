@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode, KeyboardEvent } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Database, Globe, Image as ImageIcon, KeyRound, MessageSquare, Play, Square, X } from 'lucide-react'
+import { Database, Globe, Image as ImageIcon, KeyRound, MessageSquare, Play, Sparkles, Square, X } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
@@ -21,21 +21,21 @@ type SectionProps = {
 
 function Section({ title, description, icon: Icon, children, className = '' }: SectionProps) {
   return (
-    <section className={`rounded-lg glass-panel float-panel overflow-hidden ${className}`}>
-      <header className="px-4 py-3 border-b border-cyber-border-subtle/50 flex items-center gap-3 bg-cyber-bg-tertiary/30">
-        <div className="h-8 w-8 rounded-md bg-cyber-bg-tertiary border border-cyber-border-subtle flex items-center justify-center flex-shrink-0">
-          <Icon className="h-4 w-4 text-cyber-neon-cyan" />
+    <section className={`flex flex-col rounded-2xl border border-cyber-border-subtle bg-cyber-bg-panel/90 p-5 shadow-[var(--shadow-card)] backdrop-blur-sm ${className}`}>
+      <header className="mb-4 flex items-center gap-3">
+        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-cyber-neon-cyan/10 text-cyber-neon-cyan ring-1 ring-inset ring-cyber-neon-cyan/15">
+          <Icon className="h-[18px] w-[18px]" />
         </div>
         <div className="min-w-0">
-          <div className="text-xs font-mono font-semibold text-cyber-text-primary tracking-wide">
+          <div className="text-sm font-semibold tracking-tight text-cyber-text-primary">
             {title}
           </div>
-          <div className="text-[10px] text-cyber-text-muted leading-snug truncate">
+          <div className="truncate text-[11px] leading-snug text-cyber-text-muted">
             {description}
           </div>
         </div>
       </header>
-      <div className="p-4 space-y-4">
+      <div className="flex-1 space-y-4">
         {children}
       </div>
     </section>
@@ -50,13 +50,13 @@ type FieldProps = {
 
 function Field({ label, hint, children }: FieldProps) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <div className="space-y-0.5">
-        <Label className="text-xs text-cyber-text-secondary font-mono">
+        <Label className="text-xs font-medium text-cyber-text-secondary">
           {label}
         </Label>
         {hint ? (
-          <p className="text-[10px] text-cyber-text-muted leading-snug">
+          <p className="text-[11px] leading-snug text-cyber-text-muted">
             {hint}
           </p>
         ) : null}
@@ -65,6 +65,9 @@ function Field({ label, hint, children }: FieldProps) {
     </div>
   )
 }
+
+const textareaClass =
+  'field-input min-h-[68px] w-full resize-none font-mono text-xs leading-relaxed'
 
 type KeywordInputProps = {
   value: string
@@ -104,29 +107,65 @@ function KeywordInput({ value, onChange, placeholder, disabled }: KeywordInputPr
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         disabled={disabled}
-        className="h-9 text-xs"
+        className="h-10 text-[13px]"
       />
       {keywords.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {keywords.map((keyword) => (
             <span
               key={keyword}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-cyber-neon-cyan/10 border border-cyber-neon-cyan/30 text-cyber-neon-cyan text-xs font-mono"
+              className="inline-flex items-center gap-1.5 rounded-full bg-cyber-neon-cyan/10 px-2.5 py-1 text-xs font-medium text-cyber-neon-cyan ring-1 ring-inset ring-cyber-neon-cyan/20"
             >
               {keyword}
               {!disabled && (
                 <button
                   type="button"
                   onClick={() => removeKeyword(keyword)}
-                  className="hover:text-cyber-neon-pink transition-colors"
+                  className="rounded-full p-0.5 transition-colors hover:bg-cyber-neon-cyan/15 hover:text-cyber-neon-pink"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="h-3 w-3" />
                 </button>
               )}
             </span>
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+type OptionRowProps = {
+  checked?: boolean
+  onCheckedChange?: (checked: boolean) => void
+  disabled?: boolean
+  icon?: ComponentType<{ className?: string }>
+  title: string
+  hint?: string
+}
+
+function OptionRow({ checked, onCheckedChange, disabled, icon: Icon, title, hint }: OptionRowProps) {
+  return (
+    <div
+      className={`flex items-start gap-3 rounded-xl border border-cyber-border-subtle bg-cyber-bg-tertiary/60 px-3.5 py-3 transition-colors hover:border-cyber-neon-cyan/25 ${
+        disabled ? 'opacity-60' : ''
+      }`}
+    >
+      <div className="pt-0.5">
+        <Checkbox
+          checked={checked}
+          onCheckedChange={onCheckedChange}
+          disabled={disabled}
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          {Icon ? <Icon className="h-3.5 w-3.5 text-cyber-text-muted" /> : null}
+          <p className="text-[13px] font-medium leading-tight text-cyber-text-primary">{title}</p>
+        </div>
+        {hint ? (
+          <p className="mt-1 text-[11px] leading-snug text-cyber-text-muted">{hint}</p>
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -155,9 +194,27 @@ export function CrawlerConfigPanel() {
   }
 
   return (
-    <div className="space-y-4 animate-slide-up">
+    <div className="animate-slide-up space-y-5">
+      {/* Page heading */}
+      <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-indigo-500" />
+            <h1 className="text-[21px] font-semibold tracking-tight text-cyber-text-primary">
+              {t('hero.title')}
+            </h1>
+          </div>
+          <p className="mt-1 text-[13px] text-cyber-text-secondary">
+            {t('hero.subtitle')}
+          </p>
+        </div>
+        <span className="hidden rounded-full border border-cyber-border-subtle bg-cyber-bg-panel/70 px-3 py-1 text-[11px] font-medium text-cyber-text-muted sm:inline-flex">
+          {t('hero.badge')}
+        </span>
+      </div>
+
       {/* Row 1: Three Config Columns */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Column 1: Target & Mode Section */}
         <Section
           title={t('section.targetMatrix.title')}
@@ -170,13 +227,13 @@ export function CrawlerConfigPanel() {
               onValueChange={(value) => updateConfig({ platform: value })}
               disabled={isDisabled}
             >
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger className="h-10 text-[13px]">
                 <SelectValue placeholder={t('field.platformPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
                 {platforms?.map((platform) => (
                   <SelectItem key={platform.value} value={platform.value}>
-                    {platform.label}
+                    {t(`options.platforms.${platform.value}`, { defaultValue: platform.label })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -190,13 +247,13 @@ export function CrawlerConfigPanel() {
                 onValueChange={(value) => updateConfig({ crawler_type: value })}
                 disabled={isDisabled}
               >
-                <SelectTrigger className="h-9 text-xs">
+                <SelectTrigger className="h-10 text-[13px]">
                   <SelectValue placeholder={t('field.crawlTypePlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {options?.crawler_types.map((type) => (
                     <SelectItem key={type.value} value={type.value}>
-                      {type.label}
+                      {t(`options.crawlerTypes.${type.value}`, { defaultValue: type.label })}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -210,7 +267,7 @@ export function CrawlerConfigPanel() {
                 value={config.start_page}
                 onChange={(e) => updateConfig({ start_page: parseInt(e.target.value) || 1 })}
                 disabled={isDisabled}
-                className="h-9 text-xs"
+                className="h-10 text-[13px]"
               />
             </Field>
           </div>
@@ -234,7 +291,7 @@ export function CrawlerConfigPanel() {
                 onChange={(e) => updateConfig({ specified_ids: e.target.value })}
                 disabled={isDisabled}
                 placeholder={t(`field.specifiedIdsPlaceholder.${config.platform}`, t('field.specifiedIdsPlaceholder.default'))}
-                className="min-h-[60px] w-full rounded-md border border-cyber-border-DEFAULT bg-cyber-bg-tertiary px-3 py-2 text-xs font-mono text-cyber-text-primary placeholder:text-cyber-text-muted focus-visible:outline-none focus-visible:border-cyber-neon-cyan/50 focus-visible:shadow-cyber-soft disabled:cursor-not-allowed disabled:opacity-50 transition-all resize-none"
+                className={textareaClass}
               />
               <ParsedIdList
                 value={config.specified_ids}
@@ -243,7 +300,7 @@ export function CrawlerConfigPanel() {
                 disabled={isDisabled}
               />
               {config.platform === 'xhs' && (
-                <div className="mt-2 rounded-lg border border-cyber-neon-orange/30 bg-cyber-neon-orange/5 p-2 text-[10px] leading-snug text-cyber-neon-orange font-mono">
+                <div className="rounded-xl border border-cyber-neon-orange/25 bg-cyber-neon-orange/10 px-3 py-2.5 text-[11px] leading-relaxed text-cyber-neon-orange">
                   {t('warning.xhsToken')}
                 </div>
               )}
@@ -257,7 +314,7 @@ export function CrawlerConfigPanel() {
                 onChange={(e) => updateConfig({ creator_ids: e.target.value })}
                 disabled={isDisabled}
                 placeholder={t(`field.creatorIdsPlaceholder.${config.platform}`, t('field.creatorIdsPlaceholder.default'))}
-                className="min-h-[60px] w-full rounded-md border border-cyber-border-DEFAULT bg-cyber-bg-tertiary px-3 py-2 text-xs font-mono text-cyber-text-primary placeholder:text-cyber-text-muted focus-visible:outline-none focus-visible:border-cyber-neon-cyan/50 focus-visible:shadow-cyber-soft disabled:cursor-not-allowed disabled:opacity-50 transition-all resize-none"
+                className={textareaClass}
               />
               <ParsedIdList
                 value={config.creator_ids}
@@ -266,7 +323,7 @@ export function CrawlerConfigPanel() {
                 disabled={isDisabled}
               />
               {config.platform === 'xhs' && (
-                <div className="mt-2 rounded-lg border border-cyber-neon-orange/30 bg-cyber-neon-orange/5 p-2 text-[10px] leading-snug text-cyber-neon-orange font-mono">
+                <div className="rounded-xl border border-cyber-neon-orange/25 bg-cyber-neon-orange/10 px-3 py-2.5 text-[11px] leading-relaxed text-cyber-neon-orange">
                   {t('warning.xhsToken')}
                 </div>
               )}
@@ -286,13 +343,13 @@ export function CrawlerConfigPanel() {
               onValueChange={(value) => updateConfig({ login_type: value })}
               disabled={isDisabled}
             >
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger className="h-10 text-[13px]">
                 <SelectValue placeholder={t('field.loginMethodPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
                 {options?.login_types.map((type) => (
                   <SelectItem key={type.value} value={type.value}>
-                    {type.label}
+                    {t(`options.loginTypes.${type.value}`, { defaultValue: type.label })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -306,13 +363,17 @@ export function CrawlerConfigPanel() {
                 onChange={(e) => updateConfig({ cookies: e.target.value })}
                 disabled={isDisabled}
                 placeholder={t('field.cookiesPlaceholder')}
-                className="min-h-[80px] w-full rounded-md border border-cyber-border-DEFAULT bg-cyber-bg-tertiary px-3 py-2 text-xs font-mono text-cyber-text-primary placeholder:text-cyber-text-muted focus-visible:outline-none focus-visible:border-cyber-neon-cyan/50 focus-visible:shadow-cyber-soft disabled:cursor-not-allowed disabled:opacity-50 transition-all resize-none"
+                className={`${textareaClass} min-h-[92px]`}
               />
             </Field>
-          ) : null}
+          ) : (
+            <div className="rounded-xl border border-dashed border-cyber-border-subtle bg-cyber-bg-tertiary/40 px-3.5 py-3 text-[11px] leading-relaxed text-cyber-text-muted">
+              {t('field.qrcodeHint')}
+            </div>
+          )}
 
           {config.login_type === 'cookie' && (config.platform === 'xhs' || config.platform === 'dy') ? (
-            <div className="rounded-lg border border-cyber-neon-orange/30 bg-cyber-neon-orange/5 p-3 text-[11px] leading-snug text-cyber-neon-orange font-mono">
+            <div className="rounded-xl border border-cyber-neon-orange/25 bg-cyber-neon-orange/10 px-3 py-2.5 text-[11px] leading-relaxed text-cyber-neon-orange">
               {t('warning.cookieSlider')}
             </div>
           ) : null}
@@ -330,13 +391,13 @@ export function CrawlerConfigPanel() {
               onValueChange={(value) => updateConfig({ save_option: value })}
               disabled={isDisabled}
             >
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger className="h-10 text-[13px]">
                 <SelectValue placeholder={t('field.saveFormatPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
                 {options?.save_options.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
-                    {option.label}
+                    {t(`options.saveOptions.${option.value}`, { defaultValue: option.label })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -344,85 +405,64 @@ export function CrawlerConfigPanel() {
           </Field>
 
           <div className="space-y-2">
-            <div className="flex items-center gap-3 rounded-lg border border-cyber-border-subtle bg-cyber-bg-tertiary/30 p-2.5 hover:border-cyber-border-DEFAULT transition-colors">
-              <Checkbox
-                checked={config.enable_comments}
-                onCheckedChange={(checked) => {
-                  const isChecked = checked === true
-                  updateConfig({
-                    enable_comments: isChecked,
-                    enable_sub_comments: isChecked ? config.enable_sub_comments : false,
-                  })
-                }}
-                disabled={isDisabled}
-              />
-              <div className="flex items-center gap-2">
-                <MessageSquare className="h-3.5 w-3.5 text-cyber-text-secondary" />
-                <p className="text-xs font-mono text-cyber-text-primary">{t('field.commentExtraction')}</p>
-              </div>
-            </div>
+            <OptionRow
+              checked={config.enable_comments}
+              onCheckedChange={(checked) => {
+                updateConfig({
+                  enable_comments: checked,
+                  enable_sub_comments: checked ? config.enable_sub_comments : false,
+                })
+              }}
+              disabled={isDisabled}
+              icon={MessageSquare}
+              title={t('field.commentExtraction')}
+            />
 
-            <div className="flex items-center gap-3 rounded-lg border border-cyber-border-subtle bg-cyber-bg-tertiary/30 p-2.5 hover:border-cyber-border-DEFAULT transition-colors">
-              <Checkbox
-                checked={config.enable_sub_comments}
-                onCheckedChange={(checked) => updateConfig({ enable_sub_comments: checked === true })}
-                disabled={isDisabled || !config.enable_comments}
-              />
-              <p className="text-xs font-mono text-cyber-text-primary">{t('field.subComments')}</p>
-            </div>
+            <OptionRow
+              checked={config.enable_sub_comments}
+              onCheckedChange={(checked) => updateConfig({ enable_sub_comments: checked })}
+              disabled={isDisabled || !config.enable_comments}
+              title={t('field.subComments')}
+            />
 
-            <div className="flex items-center gap-3 rounded-lg border border-cyber-border-subtle bg-cyber-bg-tertiary/30 p-2.5 hover:border-cyber-border-DEFAULT transition-colors">
-              <Checkbox
-                checked={config.enable_media}
-                onCheckedChange={(checked) => updateConfig({ enable_media: checked === true })}
-                disabled={isDisabled}
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <ImageIcon className="h-3.5 w-3.5 text-cyber-text-secondary" />
-                  <p className="text-xs font-mono text-cyber-text-primary">{t('field.downloadMedia')}</p>
-                </div>
-                <p className="text-[10px] text-cyber-text-muted leading-snug">
-                  {t('field.downloadMediaHint')}
-                </p>
-              </div>
-            </div>
+            <OptionRow
+              checked={config.enable_media}
+              onCheckedChange={(checked) => updateConfig({ enable_media: checked })}
+              disabled={isDisabled}
+              icon={ImageIcon}
+              title={t('field.downloadMedia')}
+              hint={t('field.downloadMediaHint')}
+            />
 
-            <div className="flex items-center gap-3 rounded-lg border border-cyber-border-subtle bg-cyber-bg-tertiary/30 p-2.5 hover:border-cyber-border-DEFAULT transition-colors">
-              <Checkbox
-                checked={config.headless}
-                onCheckedChange={(checked) => updateConfig({ headless: checked === true })}
-                disabled={isDisabled}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-mono text-cyber-text-primary">{t('field.headlessMode')}</p>
-                <p className="text-[10px] text-cyber-text-muted leading-snug">
-                  {t('field.headlessModeHint')}
-                </p>
-              </div>
-            </div>
+            <OptionRow
+              checked={config.headless}
+              onCheckedChange={(checked) => updateConfig({ headless: checked })}
+              disabled={isDisabled}
+              title={t('field.headlessMode')}
+              hint={t('field.headlessModeHint')}
+            />
           </div>
         </Section>
       </div>
 
-      {/* Row 2: Start/Stop Button - Full Width */}
+      {/* Row 2: Start/Stop Button */}
       <div className="w-full">
         {isRunning ? (
           <Button
             onClick={handleStop}
             disabled={isBusy}
-            className="w-full h-12 bg-cyber-neon-pink text-white font-mono font-bold text-sm tracking-wider hover:bg-cyber-neon-pink/90 hover:shadow-glow-pink-sm transition-all"
+            className="h-12 w-full rounded-xl bg-gradient-to-r from-rose-600 to-red-500 text-sm font-semibold tracking-tight text-white shadow-lg shadow-rose-500/20 transition-all hover:brightness-110 active:scale-[0.995] disabled:opacity-60"
           >
-            <Square className="w-4 h-4" />
+            <Square className="h-4 w-4 fill-current" />
             {isStopping ? t('button.stopping') : t('button.terminate')}
           </Button>
         ) : (
           <Button
             onClick={handleStart}
             disabled={isBusy}
-            className="w-full h-12 bg-cyber-neon-cyan text-cyber-bg-primary font-mono font-bold text-sm tracking-wider hover:bg-cyber-neon-cyan/90 hover:shadow-glow-cyan-sm transition-all"
+            className="h-12 w-full rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-sm font-semibold tracking-tight text-white shadow-lg shadow-indigo-500/25 transition-all hover:brightness-110 hover:shadow-indigo-500/35 active:scale-[0.995] disabled:opacity-60"
           >
-            <Play className="w-4 h-4" />
+            <Play className="h-4 w-4 fill-current" />
             {isStarting ? t('button.initiating') : t('button.initiateScan')}
           </Button>
         )}

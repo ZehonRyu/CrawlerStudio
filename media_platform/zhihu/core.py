@@ -87,7 +87,7 @@ class ZhihuCrawler(AbstractCrawler):
                 self.browser_context = await self.launch_browser_with_cdp(
                     playwright,
                     playwright_proxy_format,
-                    self.user_agent,
+                    None,  # keep the real browser's native UA so headers and client hints stay consistent
                     headless=config.CDP_HEADLESS,
                 )
             else:

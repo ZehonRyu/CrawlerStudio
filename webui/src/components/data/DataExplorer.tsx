@@ -77,7 +77,7 @@ export function DataExplorer() {
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <h2 className="text-lg font-mono font-bold text-cyber-neon-cyan glow-text-cyan tracking-wider">
+          <h2 className="text-[15px] font-semibold tracking-tight text-cyber-text-primary">
             {t('explorer.title')}
           </h2>
           <Badge variant="default" className="font-mono">
@@ -103,8 +103,8 @@ export function DataExplorer() {
             onClick={() => setActiveTab('all')}
             className={`px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
               activeTab === 'all'
-                ? 'bg-cyber-neon-cyan text-black font-bold'
-                : 'bg-cyber-bg-tertiary text-cyber-text-secondary hover:text-cyber-text-primary border border-cyber-border-subtle hover:border-cyber-neon-cyan/50'
+                ? 'bg-cyber-neon-cyan text-white font-semibold'
+                : 'bg-cyber-bg-tertiary text-cyber-text-secondary hover:text-cyber-text-primary border border-cyber-border-subtle hover:border-cyber-neon-cyan/30'
             }`}
           >
             {t('explorer.allCategories')} ({files.length})
@@ -115,8 +115,8 @@ export function DataExplorer() {
               onClick={() => setActiveTab(category)}
               className={`px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
                 activeTab === category
-                  ? 'bg-cyber-neon-cyan text-black font-bold'
-                  : 'bg-cyber-bg-tertiary text-cyber-text-secondary hover:text-cyber-text-primary border border-cyber-border-subtle hover:border-cyber-neon-cyan/50'
+                  ? 'bg-cyber-neon-cyan text-white font-semibold'
+                  : 'bg-cyber-bg-tertiary text-cyber-text-secondary hover:text-cyber-text-primary border border-cyber-border-subtle hover:border-cyber-neon-cyan/30'
               }`}
             >
               {getCategoryLabel(category)} ({groupedFiles[category].length})
@@ -128,7 +128,7 @@ export function DataExplorer() {
       {/* Content */}
       {isLoading ? (
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-cyber-text-muted font-mono animate-pulse">
+          <div className="animate-pulse text-[13px] text-cyber-text-muted">
             {t('explorer.loading')}
           </div>
         </div>
@@ -138,10 +138,10 @@ export function DataExplorer() {
             <FolderOpen className="w-16 h-16 text-cyber-neon-cyan/30 mb-4" />
             <div className="absolute inset-0 blur-xl bg-cyber-neon-cyan/10" />
           </div>
-          <h3 className="text-lg font-mono font-medium text-cyber-neon-cyan mb-2">
+          <h3 className="mb-2 text-[15px] font-semibold text-cyber-text-primary">
             {t('explorer.noData')}
           </h3>
-          <p className="text-sm text-cyber-text-muted max-w-md font-mono">
+          <p className="max-w-md text-[13px] text-cyber-text-muted">
             {t('explorer.noDataHint')}
           </p>
         </div>

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Toaster } from 'sonner'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { MainContent } from '@/components/layout/MainContent'
-import { AuthorFooter } from '@/components/layout/AuthorFooter'
 import { CrawlerConfigPanel } from '@/components/config/CrawlerConfigPanel'
 import { EnvironmentCheck, isEnvChecked } from '@/components/env/EnvironmentCheck'
 import { LicenseDisclaimer, isLicenseAccepted } from '@/components/license/LicenseDisclaimer'
@@ -29,7 +28,7 @@ function App() {
   }
 
   return (
-    <div className="flex flex-col h-screen cyber-grid overflow-hidden relative">
+    <div className="cyber-grid relative flex h-screen flex-col overflow-hidden">
       {/* License Disclaimer Modal - Shows first or when triggered */}
       {(!licenseAccepted || showDisclaimer) && (
         <LicenseDisclaimer onAccept={handleLicenseAccept} />
@@ -40,31 +39,29 @@ function App() {
         <EnvironmentCheck onCheckComplete={handleEnvCheckComplete} />
       )}
 
-      {/* Header Bar */}
+      {/* Top Navigation */}
       <Sidebar onShowDisclaimer={handleShowDisclaimer} />
 
       {/* Main Area */}
-      <div className="flex-1 flex flex-col gap-4 p-4 overflow-hidden min-h-0">
-        {/* Config Panel - Primary Action Area (Always Expanded) */}
-        <div className="flex-shrink-0">
-          <CrawlerConfigPanel />
-        </div>
+      <div className="relative z-10 min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex min-h-full w-full max-w-[1480px] flex-col gap-5 px-4 pb-8 pt-5 md:px-7 md:pt-6">
+          {/* Config Panel - Primary Action Area */}
+          <div className="shrink-0">
+            <CrawlerConfigPanel />
+          </div>
 
-        {/* Console - Collapsible Terminal */}
-        <MainContent />
+          {/* Console */}
+          <div className="flex min-h-[400px] flex-1 flex-col">
+            <MainContent />
+          </div>
+        </div>
       </div>
 
-      {/* Author Footer */}
-      <AuthorFooter />
-
-      {/* Toast notifications - Theme-aware style */}
+      {/* Toast notifications */}
       <Toaster
         position="top-right"
         toastOptions={{
-          className: 'glass-panel font-mono text-cyber-text-primary',
-          style: {
-            fontFamily: 'JetBrains Mono, monospace',
-          },
+          className: 'glass-panel font-sans !text-cyber-text-primary !rounded-xl !shadow-lg !border-cyber-border-subtle',
         }}
       />
     </div>

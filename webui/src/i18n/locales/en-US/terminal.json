@@ -1,16 +1,20 @@
 {
   "header": {
-    "title": "SYSTEM_CONSOLE",
+    "title": "Live Console",
     "entries": "{{count}} entries",
-    "active": "ACTIVE",
-    "clear": "CLEAR",
-    "restore": "RESTORE ALL LOGS"
+    "active": "Running",
+    "clear": "Clear logs",
+    "restore": "Restore logs"
   },
-  "banner": {
-    "systemInit": "[SYS] System initialized successfully",
-    "configHint": "[INFO] Configure parameters and initiate scan sequence..."
+  "empty": {
+    "title": "Ready when you are",
+    "hint": "Finish the configuration above and hit Start — live logs will stream here.",
+    "step1": "Pick platform & mode",
+    "step2": "Set login & output",
+    "step3": "Start crawl"
   },
   "footer": {
-    "awaiting": "awaiting_command..."
+    "awaiting": "Idle",
+    "running": "Task running"
   }
 }

@@ -1,73 +1,108 @@
 {
+  "hero": {
+    "title": "Start a new crawl",
+    "subtitle": "Pick a platform and mode, set up login and output — live logs stream into the console below.",
+    "badge": "Local · Browser automation"
+  },
   "section": {
     "targetMatrix": {
-      "title": "TARGET_MATRIX",
-      "description": "Platform, mode & search parameters"
+      "title": "Target",
+      "description": "Platform, mode & keywords"
     },
     "authMatrix": {
-      "title": "AUTH_MATRIX",
-      "description": "Login method configuration"
+      "title": "Sign in",
+      "description": "QR scan or paste cookies"
     },
     "outputConfig": {
-      "title": "OUTPUT_CONFIG",
-      "description": "Save format & comment options"
+      "title": "Output & runtime",
+      "description": "File format and runtime options"
     },
     "runtime": {
-      "title": "RUNTIME",
+      "title": "Runtime",
       "description": "Runtime parameters"
     }
   },
   "field": {
-    "platform": "PLATFORM",
+    "platform": "Platform",
     "platformPlaceholder": "Select platform",
-    "crawlType": "CRAWL_TYPE",
+    "crawlType": "Crawl type",
     "crawlTypePlaceholder": "Select type",
-    "startPage": "START_PAGE",
-    "keywords": "KEYWORDS",
-    "keywordsHint": "Press Enter to add keyword",
-    "keywordsPlaceholder": "Type keyword, press Enter to add...",
-    "specifiedIds": "POST/VIDEO_ID",
-    "specifiedIdsHint": "Enter post or video ID/URL, one per line or comma-separated",
+    "startPage": "Start page",
+    "keywords": "Keywords",
+    "keywordsHint": "Press Enter to add a keyword",
+    "keywordsPlaceholder": "Type a keyword, press Enter to add...",
+    "specifiedIds": "Post / video IDs",
+    "specifiedIdsHint": "Enter post or video IDs / URLs, one per line or comma-separated",
     "specifiedIdsPlaceholder": {
       "bili": "Examples:\nBV1xxxx\nhttps://www.bilibili.com/video/BV1xxxx",
       "xhs": "Examples:\nhttps://www.xiaohongshu.com/explore/xxx?xsec_token=xxx\n(must include xsec_token)",
       "dy": "Examples:\n7525538910311632128\nhttps://www.douyin.com/video/xxx\nhttps://v.douyin.com/xxx (short link)",
       "wb": "Examples:\n4982041758140155\nhttps://weibo.com/xxx/xxx",
       "ks": "Examples:\n3xf8enb8dbj6uig\nhttps://www.kuaishou.com/short-video/xxx",
-      "default": "Enter post/video ID or URL..."
+      "default": "Enter post / video ID or URL..."
     },
-    "creatorIds": "CREATOR_ID",
-    "creatorIdsHint": "Enter creator ID/URL, one per line or comma-separated",
+    "creatorIds": "Creator IDs",
+    "creatorIdsHint": "Enter creator IDs / URLs, one per line or comma-separated",
     "creatorIdsPlaceholder": {
-      "bili": "Examples:\n434377496\nhttps://space.bilibili.com/434377496",
+      "bili": "Examples:\n123456789\nhttps://space.bilibili.com/123456789",
       "xhs": "Examples:\nhttps://www.xiaohongshu.com/user/profile/xxx?xsec_token=xxx\n(must include xsec_token)",
       "dy": "Examples:\nMS4wLjABAAAAxxx\nhttps://www.douyin.com/user/MS4wLjABAAAAxxx",
-      "wb": "Examples:\n5533390220\nhttps://weibo.com/u/5533390220",
+      "wb": "Examples:\n1234567890\nhttps://weibo.com/u/1234567890",
       "ks": "Examples:\n3x84qugg4ch9zhs\nhttps://www.kuaishou.com/profile/xxx",
       "default": "Enter creator ID or URL..."
     },
-    "loginMethod": "LOGIN_METHOD",
+    "loginMethod": "Login method",
     "loginMethodPlaceholder": "Select login method",
-    "cookies": "COOKIES",
-    "cookiesHint": "Paste cookie string",
+    "cookies": "Cookies",
+    "cookiesHint": "Paste the full cookie string (kept locally only)",
     "cookiesPlaceholder": "Paste cookies here...",
-    "saveFormat": "SAVE_FORMAT",
+    "qrcodeHint": "QR login: a browser window will show a QR code after launch — scan it with the platform's app. The session is saved in the local browser profile and reused next time.",
+    "saveFormat": "Save format",
     "saveFormatPlaceholder": "Select format",
-    "commentExtraction": "Comment Extraction",
-    "subComments": "Sub-comments",
-    "downloadMedia": "DOWNLOAD_MEDIA",
-    "downloadMediaHint": "Download cover and video (images for image posts). Supports xhs/dy/ks/bili/wb",
-    "headlessMode": "HEADLESS_MODE",
-    "headlessModeHint": "Run browser without GUI"
+    "commentExtraction": "Fetch comments",
+    "subComments": "Fetch sub-comments",
+    "downloadMedia": "Download media",
+    "downloadMediaHint": "Download covers and videos (images for image posts). Supports xhs / dy / ks / bili / wb",
+    "headlessMode": "Headless mode",
+    "headlessModeHint": "Run the browser without a visible window"
+  },
+  "options": {
+    "platforms": {
+      "xhs": "Xiaohongshu",
+      "dy": "Douyin",
+      "ks": "Kuaishou",
+      "bili": "Bilibili",
+      "wb": "Weibo",
+      "tieba": "Baidu Tieba",
+      "zhihu": "Zhihu"
+    },
+    "crawlerTypes": {
+      "search": "Search",
+      "detail": "Detail",
+      "creator": "Creator"
+    },
+    "loginTypes": {
+      "qrcode": "QR code login",
+      "cookie": "Cookie login"
+    },
+    "saveOptions": {
+      "jsonl": "JSONL file",
+      "json": "JSON file",
+      "csv": "CSV file",
+      "excel": "Excel workbook",
+      "sqlite": "SQLite database",
+      "db": "MySQL database",
+      "mongodb": "MongoDB database"
+    }
   },
   "button": {
-    "initiateScan": "INITIATE SCAN",
-    "initiating": "INITIATING...",
-    "terminate": "TERMINATE",
-    "stopping": "STOPPING..."
+    "initiateScan": "Start crawl",
+    "initiating": "Starting...",
+    "terminate": "Stop crawl",
+    "stopping": "Stopping..."
   },
   "warning": {
-    "cookieSlider": "[Note] Cookie login is not recommended for Xiaohongshu and Douyin due to slider captcha",
-    "xhsToken": "[Important] Xiaohongshu URLs must contain xsec_token parameter, please copy the full URL from browser"
+    "cookieSlider": "Note: Xiaohongshu and Douyin are sensitive to cookie-based sessions — prefer QR login if you hit a captcha.",
+    "xhsToken": "Important: Xiaohongshu URLs must contain the xsec_token parameter. Copy the full URL from your browser."
   }
 }

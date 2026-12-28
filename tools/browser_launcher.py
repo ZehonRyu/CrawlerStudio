@@ -125,7 +125,7 @@ class BrowserLauncher:
         args = [
             browser_path,
             f"--remote-debugging-port={debug_port}",
-            "--remote-debugging-address=0.0.0.0",  # Allow remote access
+            "--remote-debugging-address=127.0.0.1",  # Bind to loopback only
             "--no-first-run",
             "--no-default-browser-check",
             "--disable-background-timer-throttling",
@@ -137,7 +137,6 @@ class BrowserLauncher:
             "--disable-prompt-on-repost",
             "--disable-sync",
             "--disable-dev-shm-usage",  # Avoid shared memory issues
-            "--no-sandbox",  # Disable sandbox in CDP mode
             # Key anti-detection arguments
             "--disable-blink-features=AutomationControlled",  # Disable automation control flag
             "--exclude-switches=enable-automation",  # Exclude automation switch

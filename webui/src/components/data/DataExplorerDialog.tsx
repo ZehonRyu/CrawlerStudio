@@ -19,7 +19,7 @@ export function DataExplorerDialog() {
         <Button
           variant="outline"
           size="sm"
-          className="font-mono text-xs text-[#c9d1d9] border-[#30363d] bg-transparent hover:bg-[#21262d] hover:text-[#00ffff] hover:border-[#00ffff]/50"
+          className="h-8 rounded-lg border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-slate-300 hover:border-indigo-400/40 hover:bg-white/[0.07] hover:text-slate-100"
         >
           <Database className="w-3.5 h-3.5" />
           {t('dialog.button')}

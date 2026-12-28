@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ShieldAlert, ExternalLink } from 'lucide-react'
+import { ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 const LICENSE_KEY = 'mediacrawler_license_accepted'
@@ -49,91 +49,70 @@ export function LicenseDisclaimer({ onAccept }: LicenseDisclaimerProps) {
           align-items: center;
           justify-content: center;
           height: 100vh;
-          background: #0d1117;
-          color: #f85149;
-          font-family: 'JetBrains Mono', monospace;
+          background: #0b0f19;
+          color: #e2e8f0;
+          font-family: Inter, 'PingFang SC', system-ui, sans-serif;
           text-align: center;
-          padding: 20px;
+          padding: 24px;
         ">
-          <div style="font-size: 48px; margin-bottom: 20px;">⛔</div>
-          <div style="font-size: 24px; font-weight: bold; margin-bottom: 10px;">访问已拒绝</div>
-          <div style="font-size: 14px; color: #8b949e;">您未同意使用条款，请关闭此标签页</div>
+          <div style="width: 56px; height: 56px; border-radius: 18px; background: rgba(244,63,94,0.12); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: #fb7185; font-size: 26px;">✕</div>
+          <div style="font-size: 22px; font-weight: 600; margin-bottom: 8px;">访问已拒绝</div>
+          <div style="font-size: 13px; color: #94a3b8;">您未同意使用条款，请关闭此标签页</div>
         </div>
       `
     }, 200)
   }
 
+  const rules = ['line1', 'line2', 'line3', 'line4']
+
   return (
-    <div className="fixed inset-0 bg-black/95 backdrop-blur-sm flex items-center justify-center z-[100] overflow-y-auto py-8">
-      <div className="bg-cyber-bg-panel border-2 border-cyber-neon-pink rounded-lg shadow-cyber-card p-6 max-w-2xl w-full mx-4 relative">
-        {/* Corner decorations - Pink/Red theme for seriousness */}
-        <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-cyber-neon-pink" />
-        <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-cyber-neon-pink" />
-        <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-cyber-neon-pink" />
-        <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-cyber-neon-pink" />
-
-        {/* Header with warning icon */}
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <ShieldAlert className="w-8 h-8 text-cyber-neon-pink animate-pulse" />
-          <h2 className="text-xl font-mono font-bold text-cyber-neon-pink">
-            {t('title')}
-          </h2>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 px-4 py-8 backdrop-blur-md">
+      <div className="animate-slide-up relative w-full max-w-xl overflow-hidden rounded-3xl border border-cyber-border-subtle bg-cyber-bg-panel p-6 shadow-[var(--shadow-float)] md:p-7">
+        {/* Header */}
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 ring-1 ring-inset ring-rose-500/20 dark:text-rose-400">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold tracking-tight text-cyber-text-primary">
+              {t('title')}
+            </h2>
+            <p className="mt-1 text-[13px] text-cyber-text-secondary">
+              {t('warning')}
+            </p>
+          </div>
         </div>
 
-        {/* Warning subtitle */}
-        <div className="text-center mb-4">
-          <span className="text-base font-mono text-cyber-neon-orange">
-            {t('warning')}
-          </span>
+        {/* Rules */}
+        <div className="mt-5 space-y-3 rounded-2xl border border-cyber-border-subtle bg-cyber-bg-tertiary/60 p-4">
+          {rules.map((key, index) => (
+            <div key={key} className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyber-bg-panel text-[11px] font-semibold text-cyber-text-secondary ring-1 ring-inset ring-cyber-border-subtle">
+                {index + 1}
+              </span>
+              <span className="text-[13px] leading-relaxed text-cyber-text-secondary">
+                {t(`content.${key}`)}
+              </span>
+            </div>
+          ))}
         </div>
 
-        {/* Content box */}
-        <div className="bg-black/50 border border-cyber-neon-pink/30 rounded-lg p-4 mb-4">
-          <ul className="space-y-2 text-sm font-mono">
-            <li className="flex items-start gap-2">
-              <span className="text-cyber-neon-pink font-bold">1.</span>
-              <span className="text-cyber-text-primary">{t('content.line1')}</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-cyber-neon-pink font-bold">2.</span>
-              <span className="text-cyber-text-primary">{t('content.line2')}</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-cyber-neon-pink font-bold">3.</span>
-              <span className="text-cyber-text-primary">{t('content.line3')}</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-cyber-neon-pink font-bold">4.</span>
-              <span className="text-cyber-text-primary">{t('content.line4')}</span>
-            </li>
-          </ul>
-        </div>
+        <p className="mt-4 px-1 text-xs leading-relaxed text-cyber-text-muted">
+          {t('footerNote')}
+        </p>
 
-        {/* License Link */}
-        <div className="flex justify-center mb-6">
-          <a
-            href="https://github.com/NanmiCoder/MediaCrawler/blob/main/LICENSE"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-cyber-neon-cyan hover:underline text-sm font-mono"
-          >
-            <ExternalLink className="w-4 h-4" />
-            {t('license')}
-          </a>
-        </div>
-
-        {/* Action buttons */}
-        <div className="flex gap-4">
+        {/* Actions */}
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
           <Button
             onClick={handleDecline}
             variant="outline"
-            className="flex-1 font-mono border-cyber-neon-pink/50 text-cyber-neon-pink hover:bg-cyber-neon-pink/10"
+            className="h-11 flex-1 rounded-xl border-cyber-border-default bg-transparent text-sm font-medium text-cyber-text-secondary hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary"
           >
             {t('decline')}
           </Button>
           <Button
             onClick={handleConfirm}
-            className="flex-1 font-mono bg-cyber-neon-green text-black font-bold hover:bg-cyber-neon-green/90"
+            className="h-11 flex-1 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-all hover:brightness-110"
           >
             {t('confirm')}
           </Button>

@@ -1,16 +1,21 @@
 {
+  "hero": {
+    "title": "开始一次新的采集",
+    "subtitle": "选好平台与采集模式，配置登录和输出，启动后实时日志会出现在下方控制台。",
+    "badge": "本地运行 · 浏览器自动化"
+  },
   "section": {
     "targetMatrix": {
-      "title": "目标配置",
-      "description": "平台、模式与搜索参数"
+      "title": "采集目标",
+      "description": "平台、采集模式与关键词"
     },
     "authMatrix": {
-      "title": "登录配置",
-      "description": "登录方式配置"
+      "title": "登录方式",
+      "description": "扫码登录或粘贴 Cookie"
     },
     "outputConfig": {
-      "title": "输出配置",
-      "description": "保存格式与评论选项"
+      "title": "输出与运行",
+      "description": "保存格式与运行时选项"
     },
     "runtime": {
       "title": "运行参数",
@@ -20,54 +25,84 @@
   "field": {
     "platform": "平台",
     "platformPlaceholder": "选择平台",
-    "crawlType": "爬取类型",
+    "crawlType": "采集类型",
     "crawlTypePlaceholder": "选择类型",
     "startPage": "起始页",
     "keywords": "关键词",
     "keywordsHint": "输入关键词后按回车添加",
-    "keywordsPlaceholder": "输入关键词，按回车添加...",
-    "specifiedIds": "帖子/视频 ID",
-    "specifiedIdsHint": "输入帖子或视频的ID/URL，每行一个或用逗号分隔",
+    "keywordsPlaceholder": "输入关键词，按回车添加…",
+    "specifiedIds": "帖子 / 视频 ID",
+    "specifiedIdsHint": "输入帖子或视频的 ID / URL，每行一个或用逗号分隔",
     "specifiedIdsPlaceholder": {
-      "bili": "示例:\nBV1xxxx\nhttps://www.bilibili.com/video/BV1xxxx",
-      "xhs": "示例:\nhttps://www.xiaohongshu.com/explore/xxx?xsec_token=xxx\n(必须包含xsec_token参数)",
-      "dy": "示例:\n7525538910311632128\nhttps://www.douyin.com/video/xxx\nhttps://v.douyin.com/xxx (短链接)",
-      "wb": "示例:\n4982041758140155\nhttps://weibo.com/xxx/xxx",
-      "ks": "示例:\n3xf8enb8dbj6uig\nhttps://www.kuaishou.com/short-video/xxx",
-      "default": "输入帖子/视频 ID 或 URL..."
+      "bili": "示例：\nBV1xxxx\nhttps://www.bilibili.com/video/BV1xxxx",
+      "xhs": "示例：\nhttps://www.xiaohongshu.com/explore/xxx?xsec_token=xxx\n（必须包含 xsec_token 参数）",
+      "dy": "示例：\n7525538910311632128\nhttps://www.douyin.com/video/xxx\nhttps://v.douyin.com/xxx（短链接）",
+      "wb": "示例：\n4982041758140155\nhttps://weibo.com/xxx/xxx",
+      "ks": "示例：\n3xf8enb8dbj6uig\nhttps://www.kuaishou.com/short-video/xxx",
+      "default": "输入帖子 / 视频 ID 或 URL…"
     },
     "creatorIds": "创作者 ID",
-    "creatorIdsHint": "输入创作者的ID/URL，每行一个或用逗号分隔",
+    "creatorIdsHint": "输入创作者的 ID / URL，每行一个或用逗号分隔",
     "creatorIdsPlaceholder": {
-      "bili": "示例:\n434377496\nhttps://space.bilibili.com/434377496",
-      "xhs": "示例:\nhttps://www.xiaohongshu.com/user/profile/xxx?xsec_token=xxx\n(必须包含xsec_token参数)",
-      "dy": "示例:\nMS4wLjABAAAAxxx\nhttps://www.douyin.com/user/MS4wLjABAAAAxxx",
-      "wb": "示例:\n5533390220\nhttps://weibo.com/u/5533390220",
-      "ks": "示例:\n3x84qugg4ch9zhs\nhttps://www.kuaishou.com/profile/xxx",
-      "default": "输入创作者 ID 或 URL..."
+      "bili": "示例：\n123456789\nhttps://space.bilibili.com/123456789",
+      "xhs": "示例：\nhttps://www.xiaohongshu.com/user/profile/xxx?xsec_token=xxx\n（必须包含 xsec_token 参数）",
+      "dy": "示例：\nMS4wLjABAAAAxxx\nhttps://www.douyin.com/user/MS4wLjABAAAAxxx",
+      "wb": "示例：\n1234567890\nhttps://weibo.com/u/1234567890",
+      "ks": "示例：\n3x84qugg4ch9zhs\nhttps://www.kuaishou.com/profile/xxx",
+      "default": "输入创作者 ID 或 URL…"
     },
     "loginMethod": "登录方式",
     "loginMethodPlaceholder": "选择登录方式",
     "cookies": "Cookies",
-    "cookiesHint": "粘贴 Cookie 字符串",
-    "cookiesPlaceholder": "在此粘贴 Cookies...",
+    "cookiesHint": "粘贴完整 Cookie 字符串（仅保存在本地）",
+    "cookiesPlaceholder": "在此粘贴 Cookies…",
+    "qrcodeHint": "扫码登录：启动任务后浏览器窗口会显示二维码，用对应平台 App 扫码即可。登录态保存在本地浏览器配置中，下次可复用。",
     "saveFormat": "保存格式",
     "saveFormatPlaceholder": "选择格式",
     "commentExtraction": "评论抓取",
-    "subComments": "子评论",
-    "downloadMedia": "下载媒体",
-    "downloadMediaHint": "下载封面与视频（图文笔记下载图片），支持小红书/抖音/快手/B站/微博",
+    "subComments": "抓取子评论",
+    "downloadMedia": "下载媒体文件",
+    "downloadMediaHint": "下载封面与视频（图文笔记下载图片），支持小红书 / 抖音 / 快手 / B站 / 微博",
     "headlessMode": "无头模式",
-    "headlessModeHint": "无 GUI 运行浏览器"
+    "headlessModeHint": "不显示浏览器窗口，在后台运行"
+  },
+  "options": {
+    "platforms": {
+      "xhs": "小红书",
+      "dy": "抖音",
+      "ks": "快手",
+      "bili": "哔哩哔哩",
+      "wb": "微博",
+      "tieba": "百度贴吧",
+      "zhihu": "知乎"
+    },
+    "crawlerTypes": {
+      "search": "搜索模式",
+      "detail": "详情模式",
+      "creator": "创作者模式"
+    },
+    "loginTypes": {
+      "qrcode": "扫码登录",
+      "cookie": "Cookie 登录"
+    },
+    "saveOptions": {
+      "jsonl": "JSONL 文件",
+      "json": "JSON 文件",
+      "csv": "CSV 文件",
+      "excel": "Excel 表格",
+      "sqlite": "SQLite 数据库",
+      "db": "MySQL 数据库",
+      "mongodb": "MongoDB 数据库"
+    }
   },
   "button": {
-    "initiateScan": "开始爬虫",
-    "initiating": "启动中...",
-    "terminate": "终止",
-    "stopping": "停止中..."
+    "initiateScan": "开始采集",
+    "initiating": "正在启动…",
+    "terminate": "停止采集",
+    "stopping": "正在停止…"
   },
   "warning": {
-    "cookieSlider": "[提示] 小红书和抖音平台不建议使用 Cookie 登录，因为可能会触发滑块验证",
-    "xhsToken": "[重要] 小红书 URL 必须包含 xsec_token 参数，请从浏览器复制完整 URL"
+    "cookieSlider": "提示：小红书和抖音的平台风控对 Cookie 登录较敏感，必要时请改用扫码登录。",
+    "xhsToken": "重要：小红书 URL 必须包含 xsec_token 参数，请从浏览器地址栏复制完整链接。"
   }
 }

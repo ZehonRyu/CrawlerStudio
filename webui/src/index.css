@@ -3,405 +3,283 @@
 @tailwind utilities;
 
 @layer base {
-  /* Light theme (default) - Clean Cyber */
+  /* Light theme — calm indigo studio */
   :root {
-    /* Semantic colors for shadcn compatibility */
-    --background: 210 20% 98%;
-    --foreground: 220 20% 15%;
+    /* Semantic colors (shadcn compatibility) */
+    --background: 228 33% 97%;
+    --foreground: 224 39% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 220 20% 15%;
+    --card-foreground: 224 39% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 15%;
-    --primary: 187 80% 42%;
+    --popover-foreground: 224 39% 11%;
+    --primary: 243 75% 58%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 330 75% 55%;
+    --secondary: 340 72% 55%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 210 20% 95%;
-    --muted-foreground: 215 15% 45%;
-    --accent: 187 80% 42%;
+    --muted: 226 30% 94%;
+    --muted-foreground: 222 14% 44%;
+    --accent: 243 75% 58%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 330 75% 55%;
+    --destructive: 350 78% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
-    --ring: 187 80% 42%;
-    --radius: 0.375rem;
+    --border: 226 26% 90%;
+    --input: 226 26% 90%;
+    --ring: 243 75% 58%;
+    --radius: 0.875rem;
 
-    /* Cyberpunk color system - Clean Light with Cyan accent */
-    --cyber-bg-primary: 248 250 252;
-    --cyber-bg-secondary: 241 245 249;
-    --cyber-bg-tertiary: 226 232 240;
+    /* Token system consumed by Tailwind's cyber-* palette */
+    --cyber-bg-primary: 247 248 252;
+    --cyber-bg-secondary: 241 243 250;
+    --cyber-bg-tertiary: 244 246 251;
     --cyber-bg-panel: 255 255 255;
-    --cyber-bg-elevated: 248 250 252;
+    --cyber-bg-elevated: 255 255 255;
 
-    --cyber-neon-cyan: 6 182 212;
-    --cyber-neon-cyan-dim: 8 145 178;
-    --cyber-neon-pink: 236 72 153;
-    --cyber-neon-pink-dim: 219 39 119;
-    --cyber-neon-green: 34 197 94;
-    --cyber-neon-green-dim: 22 163 74;
-    --cyber-neon-orange: 249 115 22;
-    --cyber-neon-yellow: 234 179 8;
-    --cyber-neon-purple: 168 85 247;
+    --cyber-neon-cyan: 79 70 229; /* primary accent — indigo */
+    --cyber-neon-cyan-dim: 67 56 202;
+    --cyber-neon-pink: 225 29 72; /* danger — rose */
+    --cyber-neon-pink-dim: 190 18 60;
+    --cyber-neon-green: 5 150 105; /* success — emerald */
+    --cyber-neon-green-dim: 4 120 87;
+    --cyber-neon-orange: 217 119 6; /* warning — amber */
+    --cyber-neon-yellow: 202 138 4;
+    --cyber-neon-purple: 124 58 237;
 
     --cyber-text-primary: 15 23 42;
     --cyber-text-secondary: 71 85 105;
     --cyber-text-muted: 148 163 184;
 
-    --cyber-border-default: 203 213 225;
-    --cyber-border-subtle: 226 232 240;
-    --cyber-border-glow: 6 182 212;
+    --cyber-border-default: 220 225 236;
+    --cyber-border-subtle: 231 235 244;
+    --cyber-border-glow: 79 70 229;
 
-    /* Glass effect */
-    --glass-bg: 255 255 255 / 0.85;
-    --glass-border: 203 213 225 / 0.5;
-    --glass-dark-bg: 241 245 249 / 0.9;
-    --glass-dark-border: 203 213 225 / 0.6;
+    /* Glass surfaces */
+    --glass-bg: 255 255 255 / 0.82;
+    --glass-border: 15 23 42 / 0.07;
+    --glass-dark-bg: 255 255 255 / 0.96;
+    --glass-dark-border: 15 23 42 / 0.08;
 
-    /* Shadows - subtle for light mode */
-    --shadow-glow-opacity: 0.2;
-    --shadow-glow-spread: 6px;
+    --shadow-glow-opacity: 0.16;
+    --shadow-glow-spread: 8px;
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -18px rgb(15 23 42 / 0.18);
+    --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 12px -6px rgb(15 23 42 / 0.08);
+    --shadow-float: 0 24px 64px -24px rgb(15 23 42 / 0.28), 0 2px 6px rgb(15 23 42 / 0.04);
+
+    color-scheme: light;
   }
 
-  /* Dark theme - Full Cyberpunk */
+  /* Dark theme — deep night studio */
   .dark {
-    /* Semantic colors */
-    --background: 233 67% 4%;
-    --foreground: 210 20% 93%;
-    --card: 215 21% 11%;
-    --card-foreground: 210 20% 93%;
-    --popover: 213 18% 13%;
-    --popover-foreground: 210 20% 93%;
-    --primary: 180 100% 50%;
-    --primary-foreground: 233 67% 4%;
-    --secondary: 330 100% 50%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 215 14% 17%;
-    --muted-foreground: 215 16% 57%;
-    --accent: 180 100% 50%;
-    --accent-foreground: 233 67% 4%;
-    --destructive: 330 100% 50%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 215 14% 25%;
-    --input: 215 14% 25%;
-    --ring: 180 100% 50%;
+    --background: 224 42% 6%;
+    --foreground: 216 30% 92%;
+    --card: 224 32% 10%;
+    --card-foreground: 216 30% 92%;
+    --popover: 224 30% 12%;
+    --popover-foreground: 216 30% 92%;
+    --primary: 238 82% 76%;
+    --primary-foreground: 224 42% 6%;
+    --secondary: 350 78% 66%;
+    --secondary-foreground: 224 42% 6%;
+    --muted: 224 24% 16%;
+    --muted-foreground: 218 14% 60%;
+    --accent: 238 82% 76%;
+    --accent-foreground: 224 42% 6%;
+    --destructive: 350 78% 66%;
+    --destructive-foreground: 224 42% 6%;
+    --border: 223 22% 20%;
+    --input: 223 22% 20%;
+    --ring: 238 82% 76%;
 
-    /* Cyberpunk color system - Dark variants (original neon) */
-    --cyber-bg-primary: 10 10 15;
-    --cyber-bg-secondary: 13 17 23;
-    --cyber-bg-tertiary: 22 27 34;
-    --cyber-bg-panel: 28 33 40;
-    --cyber-bg-elevated: 33 38 45;
+    --cyber-bg-primary: 10 14 24;
+    --cyber-bg-secondary: 13 18 31;
+    --cyber-bg-tertiary: 20 27 44;
+    --cyber-bg-panel: 16 22 38;
+    --cyber-bg-elevated: 22 30 48;
 
-    --cyber-neon-cyan: 0 255 255;
-    --cyber-neon-cyan-dim: 37 177 191;
-    --cyber-neon-pink: 255 0 128;
-    --cyber-neon-pink-dim: 222 40 59;
-    --cyber-neon-green: 0 255 65;
-    --cyber-neon-green-dim: 57 255 20;
-    --cyber-neon-orange: 255 152 0;
-    --cyber-neon-yellow: 255 234 0;
-    --cyber-neon-purple: 191 0 255;
+    --cyber-neon-cyan: 129 140 248;
+    --cyber-neon-cyan-dim: 99 102 241;
+    --cyber-neon-pink: 251 113 133;
+    --cyber-neon-pink-dim: 244 63 94;
+    --cyber-neon-green: 52 211 153;
+    --cyber-neon-green-dim: 16 185 129;
+    --cyber-neon-orange: 251 191 36;
+    --cyber-neon-yellow: 250 204 21;
+    --cyber-neon-purple: 167 139 250;
 
-    --cyber-text-primary: 230 237 243;
-    --cyber-text-secondary: 139 148 158;
-    --cyber-text-muted: 72 79 88;
+    --cyber-text-primary: 230 235 245;
+    --cyber-text-secondary: 156 168 190;
+    --cyber-text-muted: 96 110 136;
 
-    --cyber-border-default: 48 54 61;
-    --cyber-border-subtle: 33 38 45;
-    --cyber-border-glow: 0 255 255;
+    --cyber-border-default: 35 46 70;
+    --cyber-border-subtle: 27 36 56;
+    --cyber-border-glow: 129 140 248;
 
-    /* Glass effect */
-    --glass-bg: 22 27 34 / 0.7;
-    --glass-border: 48 54 61 / 0.5;
-    --glass-dark-bg: 13 17 23 / 0.85;
-    --glass-dark-border: 48 54 61 / 0.4;
+    --glass-bg: 16 22 38 / 0.72;
+    --glass-border: 255 255 255 / 0.07;
+    --glass-dark-bg: 16 22 38 / 0.96;
+    --glass-dark-border: 255 255 255 / 0.08;
 
-    /* Shadows - vibrant for dark mode */
-    --shadow-glow-opacity: 0.5;
-    --shadow-glow-spread: 10px;
+    --shadow-glow-opacity: 0.35;
+    --shadow-glow-spread: 12px;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -20px rgb(0 0 0 / 0.65);
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 16px -8px rgb(0 0 0 / 0.5);
+    --shadow-float: 0 28px 80px -28px rgb(0 0 0 / 0.8), 0 2px 8px rgb(0 0 0 / 0.4);
+
+    color-scheme: dark;
   }
 
   * {
     border-color: rgb(var(--cyber-border-default));
   }
 
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
   body {
     background-color: rgb(var(--cyber-bg-primary));
     color: rgb(var(--cyber-text-primary));
-    font-family: Inter, system-ui, sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
+    font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 /* ============================
-   Cyberpunk Scrollbar Styles
+   Scrollbars
    ============================ */
-
-/* Default scrollbar - Light */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgb(var(--cyber-bg-secondary));
-  border-left: 1px solid rgb(var(--cyber-neon-cyan) / 0.1);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgb(var(--cyber-neon-cyan) / 0.4), rgb(var(--cyber-neon-pink) / 0.3));
-  border-radius: 0;
+  background: rgb(var(--cyber-text-muted) / 0.3);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, rgb(var(--cyber-neon-cyan) / 0.6), rgb(var(--cyber-neon-pink) / 0.5));
+  background: rgb(var(--cyber-text-muted) / 0.55);
+  background-clip: content-box;
 }
 
 ::-webkit-scrollbar-corner {
-  background: rgb(var(--cyber-bg-secondary));
+  background: transparent;
 }
 
-/* Terminal scrollbar - always dark */
 .terminal-scroll::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 
 .terminal-scroll::-webkit-scrollbar-track {
-  background: #000000;
+  background: transparent;
 }
 
 .terminal-scroll::-webkit-scrollbar-thumb {
-  background: rgba(0, 255, 65, 0.4);
-  border-radius: 0;
+  background: rgb(255 255 255 / 0.12);
+  border-radius: 999px;
 }
 
 .terminal-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 255, 65, 0.6);
+  background: rgb(255 255 255 / 0.22);
 }
 
 /* ============================
-   Cyberpunk Grid Background
+   Ambient background
    ============================ */
-
 .cyber-grid {
   background-color: rgb(var(--cyber-bg-primary));
   background-image:
-    linear-gradient(rgb(var(--cyber-neon-cyan) / 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--cyber-neon-cyan) / 0.03) 1px, transparent 1px),
-    radial-gradient(ellipse at 50% 0%, rgb(var(--cyber-neon-cyan) / 0.06) 0%, transparent 60%);
-  background-size: 50px 50px, 50px 50px, 100% 100%;
-  background-position: -1px -1px, -1px -1px, center top;
+    radial-gradient(60rem 36rem at 12% -10%, rgb(var(--cyber-neon-cyan) / 0.10), transparent 60%),
+    radial-gradient(48rem 30rem at 92% 0%, rgb(var(--cyber-neon-purple) / 0.09), transparent 62%),
+    radial-gradient(42rem 28rem at 55% 110%, rgb(var(--cyber-neon-cyan) / 0.06), transparent 60%);
+  background-attachment: fixed;
 }
 
 .dark .cyber-grid {
   background-image:
-    linear-gradient(rgba(0, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 255, 255, 0.02) 1px, transparent 1px),
-    radial-gradient(ellipse at 50% 0%, rgba(0, 255, 255, 0.08) 0%, transparent 60%);
+    radial-gradient(60rem 36rem at 10% -12%, rgb(var(--cyber-neon-cyan) / 0.14), transparent 60%),
+    radial-gradient(46rem 30rem at 94% -4%, rgb(var(--cyber-neon-purple) / 0.12), transparent 62%),
+    radial-gradient(40rem 26rem at 52% 112%, rgb(var(--cyber-neon-cyan) / 0.07), transparent 60%);
 }
 
 /* ============================
-   Glassmorphism Effects
+   Surfaces
    ============================ */
-
 .glass-panel {
   background: rgb(var(--glass-bg));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid rgb(var(--glass-border));
 }
 
 .glass-panel-dark {
   background: rgb(var(--glass-dark-bg));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid rgb(var(--glass-dark-border));
 }
 
 .float-panel {
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 0 1px rgb(var(--cyber-neon-cyan) / 0.1);
+  box-shadow: var(--shadow-card);
 }
 
 .dark .float-panel {
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 1px rgba(0, 255, 255, 0.15);
+  box-shadow: var(--shadow-card);
 }
 
 .elevated-panel {
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-float);
 }
 
 .dark .elevated-panel {
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-float);
+}
+
+.ui-card {
+  background: rgb(var(--cyber-bg-panel));
+  border: 1px solid rgb(var(--cyber-border-subtle));
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
 }
 
 /* ============================
-   Neon Glow Effects
+   Glow helpers (kept subtle on purpose)
    ============================ */
-
-/* Text glow - Light mode: subtle shadow, Dark mode: neon glow */
-.glow-text-cyan {
-  text-shadow: 0 1px 3px rgb(var(--cyber-neon-cyan) / 0.3);
-}
-
-.dark .glow-text-cyan {
-  text-shadow:
-    0 0 5px rgba(0, 255, 255, 0.8),
-    0 0 10px rgba(0, 255, 255, 0.5),
-    0 0 20px rgba(0, 255, 255, 0.3);
-}
-
-.glow-text-pink {
-  text-shadow: 0 1px 3px rgb(var(--cyber-neon-pink) / 0.3);
-}
-
-.dark .glow-text-pink {
-  text-shadow:
-    0 0 5px rgba(255, 0, 128, 0.8),
-    0 0 10px rgba(255, 0, 128, 0.5),
-    0 0 20px rgba(255, 0, 128, 0.3);
-}
-
+.glow-text-cyan,
+.glow-text-pink,
 .glow-text-green {
-  text-shadow: 0 1px 3px rgb(var(--cyber-neon-green) / 0.3);
+  text-shadow: none;
 }
 
-.dark .glow-text-green {
-  text-shadow:
-    0 0 5px rgba(0, 255, 65, 0.8),
-    0 0 10px rgba(0, 255, 65, 0.5),
-    0 0 20px rgba(0, 255, 65, 0.3);
-}
-
-/* Box glow - Light mode: subtle shadow, Dark mode: neon glow */
-.glow-cyan {
-  box-shadow: 0 4px 12px rgb(var(--cyber-neon-cyan) / var(--shadow-glow-opacity));
-}
-
-.dark .glow-cyan {
-  box-shadow:
-    0 0 5px rgba(0, 255, 255, 0.5),
-    0 0 10px rgba(0, 255, 255, 0.3),
-    0 0 20px rgba(0, 255, 255, 0.2),
-    inset 0 0 5px rgba(0, 255, 255, 0.1);
-}
-
-.glow-pink {
-  box-shadow: 0 4px 12px rgb(var(--cyber-neon-pink) / var(--shadow-glow-opacity));
-}
-
-.dark .glow-pink {
-  box-shadow:
-    0 0 5px rgba(255, 0, 128, 0.5),
-    0 0 10px rgba(255, 0, 128, 0.3),
-    0 0 20px rgba(255, 0, 128, 0.2);
-}
-
-.glow-green {
-  box-shadow: 0 4px 12px rgb(var(--cyber-neon-green) / var(--shadow-glow-opacity));
-}
-
-.dark .glow-green {
-  box-shadow:
-    0 0 5px rgba(0, 255, 65, 0.5),
-    0 0 10px rgba(0, 255, 65, 0.3),
-    0 0 20px rgba(0, 255, 65, 0.2);
-}
+.glow-cyan { box-shadow: 0 10px 26px -10px rgb(var(--cyber-neon-cyan) / 0.45); }
+.glow-pink { box-shadow: 0 10px 26px -10px rgb(var(--cyber-neon-pink) / 0.45); }
+.glow-green { box-shadow: 0 10px 26px -10px rgb(var(--cyber-neon-green) / 0.45); }
 
 /* ============================
-   Corner Decorations
+   Micro interactions
    ============================ */
-
-.cyber-corner {
-  position: relative;
-}
-
-.cyber-corner::before,
-.cyber-corner::after {
-  content: '';
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  pointer-events: none;
-}
-
-.cyber-corner::before {
-  top: -1px;
-  left: -1px;
-  border-top: 2px solid rgb(var(--cyber-neon-cyan) / 0.5);
-  border-left: 2px solid rgb(var(--cyber-neon-cyan) / 0.5);
-}
-
-.cyber-corner::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 2px solid rgb(var(--cyber-neon-cyan) / 0.5);
-  border-right: 2px solid rgb(var(--cyber-neon-cyan) / 0.5);
-}
-
-/* Four corners variant */
-.cyber-corners {
-  position: relative;
-}
-
-.cyber-corners::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to right, rgb(var(--cyber-neon-cyan) / 0.5) 12px, transparent 12px) 0 0,
-    linear-gradient(to right, rgb(var(--cyber-neon-cyan) / 0.5) 12px, transparent 12px) 0 100%,
-    linear-gradient(to left, rgb(var(--cyber-neon-cyan) / 0.5) 12px, transparent 12px) 100% 0,
-    linear-gradient(to left, rgb(var(--cyber-neon-cyan) / 0.5) 12px, transparent 12px) 100% 100%,
-    linear-gradient(to bottom, rgb(var(--cyber-neon-cyan) / 0.5) 12px, transparent 12px) 0 0,
-    linear-gradient(to bottom, rgb(var(--cyber-neon-cyan) / 0.5) 12px, transparent 12px) 100% 0,
-    linear-gradient(to top, rgb(var(--cyber-neon-cyan) / 0.5) 12px, transparent 12px) 0 100%,
-    linear-gradient(to top, rgb(var(--cyber-neon-cyan) / 0.5) 12px, transparent 12px) 100% 100%;
-  background-repeat: no-repeat;
-  background-size: 2px 12px, 2px 12px, 2px 12px, 2px 12px, 12px 2px, 12px 2px, 12px 2px, 12px 2px;
-  pointer-events: none;
-}
-
-/* ============================
-   Card Hover Effects
-   ============================ */
-
-/* Scan effect on hover */
 .card-scan {
   position: relative;
   overflow: hidden;
 }
 
 .card-scan::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(var(--cyber-neon-cyan) / 0.1),
-    transparent
-  );
-  transition: left 0.6s ease-in-out;
-  pointer-events: none;
+  display: none;
 }
-
-.card-scan:hover::after {
-  left: 100%;
-}
-
-/* ============================
-   Cursor Blink
-   ============================ */
 
 .cursor-blink {
-  animation: cursorBlink 1s step-end infinite;
+  animation: cursorBlink 1.1s step-end infinite;
 }
 
 @keyframes cursorBlink {
@@ -410,19 +288,18 @@
 }
 
 /* ============================
-   Status Indicators
+   Status dots
    ============================ */
-
 .status-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: 999px;
+  display: inline-block;
 }
 
 .status-dot-online {
   background: rgb(var(--cyber-neon-green));
-  box-shadow: 0 0 8px rgb(var(--cyber-neon-green) / 0.6);
-  animation: pulseGlow 2s ease-in-out infinite;
+  box-shadow: 0 0 0 3px rgb(var(--cyber-neon-green) / 0.16);
 }
 
 .status-dot-offline {
@@ -431,60 +308,85 @@
 
 .status-dot-warning {
   background: rgb(var(--cyber-neon-orange));
-  box-shadow: 0 0 8px rgb(var(--cyber-neon-orange) / 0.6);
+  box-shadow: 0 0 0 3px rgb(var(--cyber-neon-orange) / 0.16);
 }
 
 .status-dot-error {
   background: rgb(var(--cyber-neon-pink));
-  box-shadow: 0 0 8px rgb(var(--cyber-neon-pink) / 0.6);
-}
-
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 5px currentColor;
-  }
-  50% {
-    box-shadow: 0 0 15px currentColor, 0 0 25px currentColor;
-  }
+  box-shadow: 0 0 0 3px rgb(var(--cyber-neon-pink) / 0.16);
 }
 
 /* ============================
-   Input Focus Ring
+   Focus ring
    ============================ */
-
 .cyber-focus {
-  transition: box-shadow 0.2s ease-in-out;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .cyber-focus:focus {
   outline: none;
-  box-shadow: 0 0 0 1px rgb(var(--cyber-neon-cyan)), 0 0 10px rgb(var(--cyber-neon-cyan) / 0.3);
-  border-color: rgb(var(--cyber-neon-cyan));
+  border-color: rgb(var(--cyber-neon-cyan) / 0.75);
+  box-shadow: 0 0 0 3px rgb(var(--cyber-neon-cyan) / 0.14);
 }
 
-/* ============================
-   Selection
-   ============================ */
-
 ::selection {
-  background: rgb(var(--cyber-neon-cyan) / 0.3);
+  background: rgb(var(--cyber-neon-cyan) / 0.22);
   color: rgb(var(--cyber-text-primary));
 }
 
 ::-moz-selection {
-  background: rgb(var(--cyber-neon-cyan) / 0.3);
+  background: rgb(var(--cyber-neon-cyan) / 0.22);
   color: rgb(var(--cyber-text-primary));
 }
 
 /* ============================
-   Performance Optimizations
+   Form controls (shared look)
    ============================ */
-
-.will-change-transform {
-  will-change: transform;
+.field-input {
+  width: 100%;
+  border-radius: 0.625rem;
+  border: 1px solid rgb(var(--cyber-border-default));
+  background: rgb(var(--cyber-bg-tertiary));
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  color: rgb(var(--cyber-text-primary));
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
-.gpu-accelerate {
-  transform: translateZ(0);
-  backface-visibility: hidden;
+.field-input::placeholder {
+  color: rgb(var(--cyber-text-muted));
+}
+
+.field-input:hover {
+  border-color: rgb(var(--cyber-text-muted) / 0.55);
+}
+
+.field-input:focus {
+  outline: none;
+  background: rgb(var(--cyber-bg-panel));
+  border-color: rgb(var(--cyber-neon-cyan) / 0.7);
+  box-shadow: 0 0 0 3px rgb(var(--cyber-neon-cyan) / 0.14);
+}
+
+.field-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
 }

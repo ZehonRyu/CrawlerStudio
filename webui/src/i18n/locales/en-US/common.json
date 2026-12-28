@@ -1,23 +1,24 @@
 {
   "status": {
-    "active": "ACTIVE",
-    "standby": "STANDBY",
-    "idle": "IDLE",
-    "running": "RUNNING",
-    "stopping": "STOPPING",
-    "error": "ERROR"
+    "active": "Active",
+    "standby": "Standby",
+    "idle": "Idle",
+    "running": "Running",
+    "stopping": "Stopping",
+    "error": "Error"
   },
   "sidebar": {
-    "title": "MediaCrawler",
+    "title": "Crawler Studio",
+    "subtitle": "Multi-platform content collection workspace",
     "api": "API",
-    "local": "LOCAL",
-    "disclaimer": "For personal learning only, commercial use prohibited",
-    "license": "License"
+    "local": "Local",
+    "disclaimer": "For learning and research only — respect platform rules and applicable laws",
+    "license": "Usage Notice"
   },
   "action": {
     "loading": "Loading...",
-    "skip": "SKIP_CHECK",
-    "retry": "RETRY_SCAN"
+    "skip": "Skip check",
+    "retry": "Retry check"
   },
   "unit": {
     "entries": "entries",

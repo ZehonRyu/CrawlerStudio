@@ -1,6 +1,5 @@
-import { Bug, Wifi, AlertTriangle, Github } from 'lucide-react'
+import { Layers, ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@/components/ui/badge'
 import { useCrawlerStore } from '@/store/crawlerStore'
 import { useCrawlerStatus } from '@/hooks/useCrawler'
 import { LanguageSwitch } from './LanguageSwitch'
@@ -12,7 +11,6 @@ interface SidebarProps {
 
 export function Sidebar({ onShowDisclaimer }: SidebarProps) {
   const { t } = useTranslation()
-  const { t: tLicense } = useTranslation('license')
   const status = useCrawlerStore((state) => state.status)
 
   // Poll status
@@ -21,66 +19,53 @@ export function Sidebar({ onShowDisclaimer }: SidebarProps) {
   const isRunning = status === 'running'
 
   return (
-    <header className="h-14 flex-shrink-0 glass-panel border-b border-cyber-border-subtle relative z-10">
-      <div className="h-full px-4 flex items-center justify-between">
-        {/* Left: Logo and GitHub Star */}
-        <div className="flex items-center gap-3">
-          <Bug className="w-5 h-5 text-cyber-neon-cyan" />
-          <span className="font-mono font-bold text-cyber-text-primary tracking-wider text-sm">
-            MediaCrawler
-          </span>
-          <a
-            href="https://github.com/NanmiCoder/MediaCrawler"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-2 py-1 rounded-md border border-cyber-border-subtle hover:border-cyber-neon-cyan hover:shadow-glow-cyan-sm transition-all bg-cyber-bg-tertiary"
-          >
-            <Github className="w-4 h-4 text-cyber-text-secondary" />
-            <span className="text-xs font-mono text-cyber-text-secondary">Star</span>
-          </a>
-          {isRunning && (
-            <Badge variant="running" className="text-[10px]">
-              {t('status.active')}
-            </Badge>
-          )}
-          {isRunning && (
-            <span className="w-2 h-2 bg-cyber-neon-green rounded-full shadow-glow-green-sm animate-pulse-fast" />
-          )}
+    <header className="relative z-20 flex h-16 shrink-0 items-center border-b border-cyber-border-subtle/70 bg-cyber-bg-primary/70 backdrop-blur-xl">
+      <div className="mx-auto flex h-full w-full max-w-[1480px] items-center justify-between gap-3 px-4 md:px-7">
+        {/* Brand */}
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-lg shadow-indigo-500/25">
+            <Layers className="h-[18px] w-[18px]" />
+          </div>
+          <div className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-[15px] font-semibold tracking-tight text-cyber-text-primary">
+              {t('sidebar.title')}
+            </span>
+            <span className="hidden truncate text-[11px] text-cyber-text-muted sm:block">
+              {t('sidebar.subtitle')}
+            </span>
+          </div>
         </div>
 
-        {/* Center: Warning Text */}
-        <button
-          onClick={onShowDisclaimer}
-          className="flex items-center gap-3 px-4 py-1.5 rounded-lg border border-cyber-neon-orange/50 bg-cyber-neon-orange/10 hover:bg-cyber-neon-orange/20 transition-all cursor-pointer"
-        >
-          <AlertTriangle className="w-4 h-4 text-cyber-neon-orange flex-shrink-0" />
-          <div className="flex items-center gap-4 text-xs font-mono">
-            <span className="text-cyber-neon-orange">
-              <span className="text-cyber-neon-pink font-bold">1.</span> {tLicense('content.line1')}
+        {/* Actions */}
+        <div className="flex items-center gap-2">
+          {isRunning ? (
+            <span className="inline-flex items-center gap-2 rounded-full border border-cyber-neon-green/25 bg-cyber-neon-green/10 px-3 py-1 text-xs font-medium text-cyber-neon-green">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyber-neon-green opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyber-neon-green" />
+              </span>
+              {t('status.running')}
             </span>
-            <span className="text-cyber-neon-orange">
-              <span className="text-cyber-neon-pink font-bold">2.</span> {tLicense('content.line2')}
+          ) : (
+            <span className="hidden items-center gap-2 rounded-full border border-cyber-border-subtle bg-cyber-bg-panel/70 px-3 py-1 text-xs font-medium text-cyber-text-secondary sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyber-text-muted/60" />
+              {t('status.idle')}
             </span>
-          </div>
-        </button>
+          )}
 
-        {/* Right: Actions and Status */}
-        <div className="flex items-center gap-3">
-          {/* Theme Toggle */}
+          <button
+            onClick={onShowDisclaimer}
+            title={t('sidebar.disclaimer')}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-cyber-border-subtle bg-cyber-bg-panel/70 px-3 text-xs font-medium text-cyber-text-secondary transition-colors hover:border-cyber-neon-cyan/40 hover:text-cyber-neon-cyan"
+          >
+            <ShieldAlert className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">{t('sidebar.license')}</span>
+          </button>
+
+          <div className="mx-1 hidden h-5 w-px bg-cyber-border-subtle sm:block" />
+
           <ThemeToggle />
-          {/* Language Switch */}
           <LanguageSwitch />
-
-          {/* Status Info */}
-          <div className="hidden lg:flex items-center gap-2 text-xs font-mono">
-            <span className="text-cyber-text-muted">{t('sidebar.api')}:</span>
-            <span className="text-cyber-neon-green">v1.0.0</span>
-            <div className="flex items-center gap-1.5">
-              <Wifi className="w-3 h-3 text-cyber-text-secondary" />
-              <span className="text-cyber-text-secondary">{t('sidebar.local')}</span>
-              <span className="status-dot status-dot-online" />
-            </div>
-          </div>
         </div>
       </div>
     </header>

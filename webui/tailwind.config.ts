@@ -82,24 +82,23 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'],
       },
       boxShadow: {
-        // Neon glow shadows - these use CSS variables for theme support
-        'glow-cyan': '0 0 var(--shadow-glow-spread, 10px) rgb(var(--cyber-neon-cyan) / var(--shadow-glow-opacity, 0.5)), 0 0 calc(var(--shadow-glow-spread, 10px) * 2) rgb(var(--cyber-neon-cyan) / calc(var(--shadow-glow-opacity, 0.5) * 0.6)), 0 0 calc(var(--shadow-glow-spread, 10px) * 3) rgb(var(--cyber-neon-cyan) / calc(var(--shadow-glow-opacity, 0.5) * 0.2))',
-        'glow-cyan-sm': '0 0 5px rgb(var(--cyber-neon-cyan) / 0.4), 0 0 10px rgb(var(--cyber-neon-cyan) / 0.2)',
-        'glow-pink': '0 0 var(--shadow-glow-spread, 10px) rgb(var(--cyber-neon-pink) / var(--shadow-glow-opacity, 0.5)), 0 0 calc(var(--shadow-glow-spread, 10px) * 2) rgb(var(--cyber-neon-pink) / calc(var(--shadow-glow-opacity, 0.5) * 0.6))',
-        'glow-pink-sm': '0 0 5px rgb(var(--cyber-neon-pink) / 0.4), 0 0 10px rgb(var(--cyber-neon-pink) / 0.2)',
-        'glow-green': '0 0 var(--shadow-glow-spread, 10px) rgb(var(--cyber-neon-green) / var(--shadow-glow-opacity, 0.5)), 0 0 calc(var(--shadow-glow-spread, 10px) * 2) rgb(var(--cyber-neon-green) / calc(var(--shadow-glow-opacity, 0.5) * 0.6))',
-        'glow-green-sm': '0 0 5px rgb(var(--cyber-neon-green) / 0.4), 0 0 10px rgb(var(--cyber-neon-green) / 0.2)',
-        'glow-orange': '0 0 var(--shadow-glow-spread, 10px) rgb(var(--cyber-neon-orange) / var(--shadow-glow-opacity, 0.5)), 0 0 calc(var(--shadow-glow-spread, 10px) * 2) rgb(var(--cyber-neon-orange) / calc(var(--shadow-glow-opacity, 0.5) * 0.6))',
-        'cyber-card': '0 0 1px rgb(var(--cyber-neon-cyan) / 0.5), 0 4px 20px rgba(0, 0, 0, 0.3)',
-        'cyber-inset': 'inset 0 0 20px rgba(0, 0, 0, 0.5)',
-        // Soft shadows for glassmorphism
-        'cyber-soft': '0 4px 24px rgba(0, 0, 0, 0.2), 0 0 1px rgb(var(--cyber-neon-cyan) / 0.1)',
-        'cyber-float': '0 8px 32px rgba(0, 0, 0, 0.25), 0 0 1px rgb(var(--cyber-neon-cyan) / 0.15)',
-        'cyber-elevated': '0 12px 40px rgba(0, 0, 0, 0.3)',
+        // Soft accent shadows — theme-aware via CSS variables
+        'glow-cyan': '0 10px 26px -10px rgb(var(--cyber-neon-cyan) / 0.45)',
+        'glow-cyan-sm': '0 4px 14px -4px rgb(var(--cyber-neon-cyan) / 0.35)',
+        'glow-pink': '0 10px 26px -10px rgb(var(--cyber-neon-pink) / 0.45)',
+        'glow-pink-sm': '0 4px 14px -4px rgb(var(--cyber-neon-pink) / 0.35)',
+        'glow-green': '0 10px 26px -10px rgb(var(--cyber-neon-green) / 0.45)',
+        'glow-green-sm': '0 4px 14px -4px rgb(var(--cyber-neon-green) / 0.35)',
+        'glow-orange': '0 10px 26px -10px rgb(var(--cyber-neon-orange) / 0.45)',
+        'cyber-card': 'var(--shadow-card)',
+        'cyber-inset': 'none',
+        'cyber-soft': 'var(--shadow-soft)',
+        'cyber-float': 'var(--shadow-float)',
+        'cyber-elevated': 'var(--shadow-float)',
       },
       animation: {
         'slide-up': 'slideUp 0.3s ease-out forwards',

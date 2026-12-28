@@ -21,11 +21,11 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         />
         <div
           className={cn(
-            'h-4 w-4 shrink-0 rounded-sm border border-cyber-border-DEFAULT bg-cyber-bg-tertiary ring-offset-background focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyber-neon-cyan disabled:cursor-not-allowed disabled:opacity-50 peer-checked:bg-cyber-neon-cyan/20 peer-checked:border-cyber-neon-cyan peer-checked:shadow-glow-cyan-sm flex items-center justify-center transition-all',
+            'flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border border-cyber-border-default bg-cyber-bg-panel transition-all peer-checked:border-cyber-neon-cyan peer-checked:bg-cyber-neon-cyan peer-focus-visible:ring-2 peer-focus-visible:ring-cyber-neon-cyan/30 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
             className
           )}
         >
-          <Check className={cn('h-3 w-3 text-cyber-neon-cyan transition-opacity', checked ? 'opacity-100' : 'opacity-0')} />
+          <Check className={cn('h-3 w-3 text-white transition-opacity', checked ? 'opacity-100' : 'opacity-0')} />
         </div>
       </label>
     )

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle, XCircle, Loader2, RefreshCw, AlertTriangle } from 'lucide-react'
+import { CheckCircle, XCircle, Loader2, RefreshCw, Activity } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { envApi, EnvCheckResult } from '@/lib/api'
 
@@ -65,45 +65,44 @@ export function EnvironmentCheck({ onCheckComplete }: EnvironmentCheckProps) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
-      <div className="bg-cyber-bg-panel border border-cyber-border-DEFAULT rounded-lg shadow-cyber-card p-6 max-w-md w-full mx-4 relative">
-        {/* Corner decorations */}
-        <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-cyber-neon-cyan" />
-        <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-cyber-neon-cyan" />
-        <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-cyber-neon-cyan" />
-        <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-cyber-neon-cyan" />
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 px-4 backdrop-blur-md">
+      <div className="animate-slide-up w-full max-w-md rounded-3xl border border-cyber-border-subtle bg-cyber-bg-panel p-6 shadow-[var(--shadow-float)]">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-4">
-          <AlertTriangle className="w-6 h-6 text-cyber-neon-orange" />
-          <h2 className="text-lg font-mono font-semibold text-cyber-neon-cyan glow-text-cyan">
-            {t('title')}
-          </h2>
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyber-neon-cyan/10 text-cyber-neon-cyan ring-1 ring-inset ring-cyber-neon-cyan/15">
+            <Activity className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-[17px] font-semibold tracking-tight text-cyber-text-primary">
+              {t('title')}
+            </h2>
+            <p className="text-[12px] text-cyber-text-muted">{t('subtitle')}</p>
+          </div>
         </div>
 
         {/* Status Display */}
-        <div className="bg-cyber-bg-tertiary border border-cyber-border-DEFAULT rounded-lg p-4 mb-4">
+        <div className="mt-5 rounded-2xl border border-cyber-border-subtle bg-cyber-bg-tertiary/60 p-4">
           <div className="flex items-center gap-3">
             {status === 'checking' && (
               <>
-                <Loader2 className="w-5 h-5 text-cyber-neon-cyan animate-spin" />
-                <span className="text-cyber-text-primary font-mono text-sm">
+                <Loader2 className="h-5 w-5 shrink-0 animate-spin text-cyber-neon-cyan" />
+                <span className="text-[13px] text-cyber-text-secondary">
                   {t('scanning')}
                 </span>
               </>
             )}
             {status === 'success' && (
               <>
-                <CheckCircle className="w-5 h-5 text-cyber-neon-green" />
-                <span className="text-cyber-neon-green font-mono text-sm">
+                <CheckCircle className="h-5 w-5 shrink-0 text-cyber-neon-green" />
+                <span className="text-[13px] font-medium text-cyber-neon-green">
                   {t('success', { message: result?.message })}
                 </span>
               </>
             )}
             {status === 'error' && (
               <>
-                <XCircle className="w-5 h-5 text-cyber-neon-pink" />
-                <span className="text-cyber-neon-pink font-mono text-sm">
+                <XCircle className="h-5 w-5 shrink-0 text-cyber-neon-pink" />
+                <span className="text-[13px] font-medium text-cyber-neon-pink">
                   {t('error', { message: result?.message })}
                 </span>
               </>
@@ -115,12 +114,12 @@ export function EnvironmentCheck({ onCheckComplete }: EnvironmentCheckProps) {
             <div className="mt-3">
               <button
                 onClick={() => setShowDetails(!showDetails)}
-                className="text-sm text-cyber-neon-cyan hover:underline font-mono"
+                className="text-xs font-medium text-cyber-neon-cyan hover:underline"
               >
                 {showDetails ? t('hideDetails') : t('showDetails')}
               </button>
               {showDetails && (
-                <pre className="mt-2 p-3 bg-black text-cyber-neon-green rounded text-xs font-mono overflow-x-auto whitespace-pre-wrap border border-cyber-border-DEFAULT">
+                <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-[#0B1020] p-3 font-mono text-[11px] leading-relaxed text-slate-300">
                   {result.error}
                 </pre>
               )}
@@ -130,9 +129,9 @@ export function EnvironmentCheck({ onCheckComplete }: EnvironmentCheckProps) {
 
         {/* Help Text */}
         {status === 'error' && (
-          <div className="text-sm text-cyber-text-secondary mb-4 space-y-2 font-mono">
-            <p className="text-cyber-neon-orange">{t('requirements')}</p>
-            <ol className="list-decimal list-inside space-y-1 pl-2 text-cyber-text-muted">
+          <div className="mt-4 space-y-2 px-1">
+            <p className="text-xs font-medium text-cyber-text-secondary">{t('requirements')}</p>
+            <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed text-cyber-text-muted">
               <li>{t('requirementsList.1')}</li>
               <li>{t('requirementsList.2')}</li>
               <li>{t('requirementsList.3')}</li>
@@ -141,22 +140,22 @@ export function EnvironmentCheck({ onCheckComplete }: EnvironmentCheckProps) {
         )}
 
         {/* Actions */}
-        <div className="flex gap-3">
+        <div className="mt-6 flex gap-3">
           {status === 'error' && (
             <>
               <Button
                 variant="outline"
-                className="flex-1 font-mono"
+                className="h-10 flex-1 rounded-xl border-cyber-border-default bg-transparent text-[13px] font-medium text-cyber-text-secondary hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary"
                 onClick={handleSkip}
               >
                 {t('skipCheck')}
               </Button>
               <Button
                 variant="glow"
-                className="flex-1 font-mono"
+                className="h-10 flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-[13px] font-semibold text-white shadow-lg shadow-indigo-500/20 hover:brightness-110"
                 onClick={handleRetry}
               >
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw className="h-4 w-4" />
                 {t('retryCheck')}
               </Button>
             </>
@@ -164,7 +163,7 @@ export function EnvironmentCheck({ onCheckComplete }: EnvironmentCheckProps) {
           {status === 'checking' && (
             <Button
               variant="outline"
-              className="w-full font-mono"
+              className="h-10 w-full rounded-xl border-cyber-border-default bg-transparent text-[13px] font-medium text-cyber-text-secondary hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary"
               onClick={handleSkip}
             >
               {t('skipCheck')}

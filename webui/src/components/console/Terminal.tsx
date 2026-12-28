@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, ChevronUp, Trash2, RefreshCw } from 'lucide-react'
+import { ChevronDown, ChevronUp, Trash2, RefreshCw, Terminal as TerminalIcon } from 'lucide-react'
 import { TerminalLine } from './TerminalLine'
 import { useCrawlerStore } from '@/store/crawlerStore'
 import { Button } from '@/components/ui/button'
@@ -23,34 +23,41 @@ export function Terminal() {
     }
   }, [logs, isCollapsed])
 
+  const actionButtonClass =
+    'h-8 w-8 rounded-lg p-0 text-slate-400 transition-colors hover:bg-white/[0.07] hover:text-slate-100 disabled:opacity-30'
+
   return (
-    <div className={`flex flex-col rounded-lg overflow-hidden transition-all duration-300 border border-cyber-border-subtle bg-[#0d1117] ${isCollapsed ? 'h-12' : 'h-full'}`}>
+    <div
+      className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0B1020] shadow-[0_24px_60px_-28px_rgba(2,6,23,0.65)] transition-all duration-300 ${
+        isCollapsed ? '!min-h-0 flex-none' : ''
+      }`}
+    >
       {/* Terminal Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-[#161b22] border-b border-[#30363d] flex-shrink-0">
+      <div className="flex flex-shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4 py-3">
         <div className="flex items-center gap-3">
-          {/* Window buttons */}
           <div className="flex gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyber-neon-pink/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-cyber-neon-orange/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-cyber-neon-green/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#f87171]/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#fbbf24]/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#34d399]/70" />
           </div>
-          <span className="text-xs text-[#8b949e] font-mono tracking-wider">
+          <span className="text-[13px] font-medium text-slate-200">
             {t('header.title')}
           </span>
+          <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] text-slate-400">
+            {t('header.entries', { count: logs.length })}
+          </span>
+          {status === 'running' && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              </span>
+              {t('header.active')}
+            </span>
+          )}
         </div>
 
-        <div className="flex items-center gap-3">
-          {/* Log count & status */}
-          <div className="flex items-center gap-3 text-xs font-mono">
-            <span className="text-[#8b949e]">{t('header.entries', { count: logs.length })}</span>
-            {status === 'running' && (
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 bg-cyber-neon-green rounded-full shadow-glow-green-sm animate-pulse-fast" />
-                <span className="text-cyber-neon-green">{t('header.active')}</span>
-              </div>
-            )}
-          </div>
-
+        <div className="flex items-center gap-1.5">
           {/* Data Explorer */}
           <DataExplorerDialog />
 
@@ -60,10 +67,10 @@ export function Terminal() {
               variant="ghost"
               size="sm"
               onClick={restoreLogs}
-              className="h-7 px-2 text-[#8b949e] hover:text-[#00ffff] hover:bg-[#00ffff]/10"
+              className={actionButtonClass}
               title={t('header.restore')}
             >
-              <RefreshCw className="w-4 h-4" />
+              <RefreshCw className="h-4 w-4" />
             </Button>
           )}
 
@@ -73,10 +80,10 @@ export function Terminal() {
             size="sm"
             onClick={clearLogs}
             disabled={logs.length === 0}
-            className="h-7 px-2 text-[#8b949e] hover:text-[#ff0080] hover:bg-[#ff0080]/10 disabled:opacity-30"
+            className={`${actionButtonClass} hover:!bg-rose-400/10 hover:!text-rose-300`}
             title={t('header.clear')}
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="h-4 w-4" />
           </Button>
 
           {/* Collapse toggle */}
@@ -84,12 +91,12 @@ export function Terminal() {
             variant="ghost"
             size="sm"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="h-7 px-2 text-[#8b949e] hover:text-[#00ffff] hover:bg-[#00ffff]/10"
+            className={actionButtonClass}
           >
             {isCollapsed ? (
-              <ChevronDown className="w-4 h-4" />
+              <ChevronDown className="h-4 w-4" />
             ) : (
-              <ChevronUp className="w-4 h-4" />
+              <ChevronUp className="h-4 w-4" />
             )}
           </Button>
         </div>
@@ -100,29 +107,33 @@ export function Terminal() {
         <>
           <div
             ref={scrollRef}
-            className="flex-1 overflow-auto p-4 font-mono text-sm terminal-scroll bg-[#0d1117] min-h-0"
+            className="terminal-scroll min-h-0 flex-1 overflow-auto bg-[#0B1020] p-5 font-mono text-[13px]"
           >
-            {/* ASCII Art Banner when empty */}
             {logs.length === 0 ? (
-              <div className="space-y-4">
-                <pre className="text-cyber-neon-cyan/70 text-xs leading-tight">
-{`  ╔══════════════════════════════════════════════════════╗
-  ║   __  __          _ _       ____                     ║
-  ║  |  \\/  | ___  __| (_) __ _/ ___|_ __ __ ___      __ ║
-  ║  | |\\/| |/ _ \\/ _\` | |/ _\` | |   | '__/ _\` \\ \\ /\\ / / ║
-  ║  | |  | |  __/ (_| | | (_| | |___| | | (_| |\\ V  V /  ║
-  ║  |_|  |_|\\___|\\__,_|_|\\__,_|\\____|_|  \\__,_| \\_/\\_/   ║
-  ║                                                      ║
-  ║          [ NEURAL EXTRACTION UNIT v1.0 ]             ║
-  ╚══════════════════════════════════════════════════════╝`}
-                </pre>
-                <div className="text-[#c9d1d9] text-xs space-y-1">
-                  <p className="text-cyber-neon-green/70">{t('banner.systemInit')}</p>
-                  <p className="text-[#8b949e]">{t('banner.configHint')}</p>
+              <div className="flex h-full min-h-[240px] flex-col items-center justify-center text-center">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.04] text-slate-300">
+                  <TerminalIcon className="h-5 w-5" />
+                </div>
+                <p className="text-[14px] font-medium text-slate-200">{t('empty.title')}</p>
+                <p className="mt-1 max-w-md text-[12px] leading-relaxed text-slate-400">
+                  {t('empty.hint')}
+                </p>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-400">
+                  <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1">
+                    01 · {t('empty.step1')}
+                  </span>
+                  <span className="text-slate-600">→</span>
+                  <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1">
+                    02 · {t('empty.step2')}
+                  </span>
+                  <span className="text-slate-600">→</span>
+                  <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1">
+                    03 · {t('empty.step3')}
+                  </span>
                 </div>
               </div>
             ) : (
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {logs.map((log) => (
                   <TerminalLine key={log.id} log={log} />
                 ))}
@@ -131,18 +142,30 @@ export function Terminal() {
 
             {/* Active Cursor */}
             {status === 'running' && (
-              <div className="flex items-center gap-1 mt-3">
-                <span className="text-cyber-neon-green/80">root@crawler:~$</span>
-                <span className="w-2 h-4 bg-cyber-neon-green/80 cursor-blink" />
+              <div className="mt-4 flex items-center gap-2 text-[12px]">
+                <span className="text-indigo-300">❯</span>
+                <span className="h-4 w-1.5 animate-pulse rounded-sm bg-indigo-300/80" />
               </div>
             )}
           </div>
 
           {/* Terminal Footer */}
-          <div className="px-4 py-2 border-t border-[#30363d] bg-[#161b22] flex items-center justify-end flex-shrink-0">
-            <div className="text-xs font-mono text-[#8b949e]">
-              {status.toUpperCase()}
+          <div className="flex flex-shrink-0 items-center justify-between border-t border-white/[0.06] bg-white/[0.02] px-4 py-2 text-[11px] text-slate-500">
+            <div className="flex items-center gap-2">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  status === 'running'
+                    ? 'bg-emerald-400'
+                    : status === 'error'
+                      ? 'bg-rose-400'
+                      : 'bg-slate-600'
+                }`}
+              />
+              <span className="tracking-wide">
+                {status === 'running' ? t('footer.running') : t('footer.awaiting')}
+              </span>
             </div>
+            <span className="font-mono text-slate-600">localhost:8080</span>
           </div>
         </>
       )}

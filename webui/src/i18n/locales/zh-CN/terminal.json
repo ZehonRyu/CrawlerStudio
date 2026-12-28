@@ -1,16 +1,20 @@
 {
   "header": {
-    "title": "系统控制台",
-    "entries": "{{count}} 条记录",
-    "active": "活跃",
-    "clear": "清除",
-    "restore": "恢复所有日志"
+    "title": "运行日志",
+    "entries": "{{count}} 条",
+    "active": "运行中",
+    "clear": "清空日志",
+    "restore": "恢复日志"
   },
-  "banner": {
-    "systemInit": "[系统] 系统初始化成功",
-    "configHint": "[信息] 配置参数并启动扫描序列..."
+  "empty": {
+    "title": "等待任务开始",
+    "hint": "完成上方的配置后点击「开始采集」，运行日志会实时显示在这里。",
+    "step1": "选择平台与模式",
+    "step2": "配置登录与输出",
+    "step3": "开始采集"
   },
   "footer": {
-    "awaiting": "等待命令..."
+    "awaiting": "空闲",
+    "running": "任务运行中"
   }
 }

@@ -5,64 +5,56 @@ interface TerminalLineProps {
   log: LogEntry
 }
 
-const levelConfig: Record<string, { text: string; bg: string; glow: string }> = {
+const levelConfig: Record<string, { text: string; badge: string; label: string }> = {
   info: {
-    text: 'text-cyber-neon-cyan',
-    bg: 'bg-cyber-neon-cyan/10',
-    glow: 'shadow-[0_0_3px_rgba(0,255,255,0.3)]'
+    text: 'text-slate-300',
+    badge: 'bg-sky-400/10 text-sky-300 ring-sky-400/20',
+    label: 'INFO',
   },
   success: {
-    text: 'text-cyber-neon-green',
-    bg: 'bg-cyber-neon-green/10',
-    glow: 'shadow-[0_0_3px_rgba(0,255,65,0.3)]'
+    text: 'text-emerald-200',
+    badge: 'bg-emerald-400/10 text-emerald-300 ring-emerald-400/20',
+    label: 'OK',
   },
   warning: {
-    text: 'text-cyber-neon-orange',
-    bg: 'bg-cyber-neon-orange/10',
-    glow: 'shadow-[0_0_3px_rgba(255,152,0,0.3)]'
+    text: 'text-amber-200',
+    badge: 'bg-amber-400/10 text-amber-300 ring-amber-400/20',
+    label: 'WARN',
   },
   error: {
-    text: 'text-cyber-neon-pink',
-    bg: 'bg-cyber-neon-pink/10',
-    glow: 'shadow-[0_0_3px_rgba(255,0,128,0.3)]'
+    text: 'text-rose-200',
+    badge: 'bg-rose-400/10 text-rose-300 ring-rose-400/20',
+    label: 'ERR',
   },
   debug: {
-    text: 'text-[#8b949e]',
-    bg: 'bg-[#21262d]',
-    glow: ''
+    text: 'text-slate-400',
+    badge: 'bg-white/[0.05] text-slate-400 ring-white/10',
+    label: 'DBG',
   },
-}
-
-const levelIcons: Record<string, string> = {
-  info: 'DATA',
-  success: 'OK',
-  warning: 'WARN',
-  error: 'ERR',
-  debug: 'DBG',
 }
 
 export function TerminalLine({ log }: TerminalLineProps) {
   const config = levelConfig[log.level] || levelConfig.info
 
   return (
-    <div className="flex gap-2 text-xs leading-relaxed font-mono group hover:bg-[#21262d]/50 px-1 -mx-1 rounded transition-colors">
+    <div className="group -mx-2 flex items-start gap-2.5 rounded-lg px-2 py-1 text-[12px] leading-relaxed transition-colors hover:bg-white/[0.04]">
       {/* Timestamp */}
-      <span className="text-[#8b949e] flex-shrink-0 opacity-60 group-hover:opacity-100 transition-opacity">
-        [{log.timestamp}]
+      <span className="flex-shrink-0 font-mono text-slate-500 opacity-70 transition-opacity group-hover:opacity-100">
+        {log.timestamp}
       </span>
 
       {/* Level badge */}
-      <span className={cn(
-        'flex-shrink-0 w-14 px-1 rounded text-center',
-        config.bg,
-        config.text,
-        config.glow
-      )}>
-        [{levelIcons[log.level]}]
+      <span
+        className={cn(
+          'mt-[1px] flex-shrink-0 rounded-md px-1.5 py-px text-[10px] font-semibold tracking-wide ring-1 ring-inset',
+          config.badge
+        )}
+      >
+        {config.label}
       </span>
 
       {/* Message */}
-      <span className={cn('break-all', config.text)}>
+      <span className={cn('min-w-0 break-words font-mono text-slate-300', config.text)}>
         {log.message}
       </span>
     </div>

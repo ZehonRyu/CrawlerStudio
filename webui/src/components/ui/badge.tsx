@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-mono transition-colors focus:outline-none',
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors focus:outline-none',
   {
     variants: {
       variant: {
@@ -16,13 +16,13 @@ const badgeVariants = cva(
         outline:
           'border-cyber-border-DEFAULT text-cyber-text-primary',
         success:
-          'border-cyber-neon-green/30 bg-cyber-neon-green/10 text-cyber-neon-green shadow-glow-green-sm',
+          'border-cyber-neon-green/25 bg-cyber-neon-green/10 text-cyber-neon-green',
         warning:
           'border-cyber-neon-orange/30 bg-cyber-neon-orange/10 text-cyber-neon-orange',
         idle:
           'border-cyber-border-DEFAULT bg-cyber-bg-tertiary text-cyber-text-muted',
         running:
-          'border-cyber-neon-green/50 bg-cyber-neon-green/20 text-cyber-neon-green shadow-glow-green-sm animate-pulse-fast',
+          'border-cyber-neon-green/30 bg-cyber-neon-green/10 text-cyber-neon-green',
       },
     },
     defaultVariants: {
