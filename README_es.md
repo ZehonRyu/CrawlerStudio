@@ -130,6 +130,17 @@ Más documentación (en chino): [exportación a Excel](docs/excel_export_guide.m
 └── pyproject.toml
 ```
 
+## Referencias y créditos
+
+La implementación se apoya en los siguientes recursos públicos y proyectos de código abierto:
+
+- **Firma de Xiaohongshu**: [Cloxl/xhshow](https://github.com/Cloxl/xhshow)
+- **Cliente de Xiaohongshu**: [ReaJason/xhs](https://github.com/ReaJason/xhs)
+- **Script de firma de Zhihu**: [tiam-bloom/zhihuQuestionAnswer](https://github.com/tiam-bloom/zhihuQuestionAnswer) (`libs/zhihu.js` está adaptado de su `zhihuvmp.js`)
+- **Reenvío de SMS**: [pppscn/SmsForwarder](https://github.com/pppscn/SmsForwarder) (inicio de sesión con teléfono + código)
+- **Túnel**: [documentación de ngrok](https://ngrok.com/docs/)
+- **Automatización del navegador**: [Playwright](https://playwright.dev/)
+
 ## Aviso y descargo de responsabilidad
 
 > [!CAUTION]
@@ -144,4 +155,4 @@ Más documentación (en chino): [exportación a Excel](docs/excel_export_guide.m
 
 Se distribuye bajo la **NON-COMMERCIAL LEARNING LICENSE 1.1** — consulta [LICENSE](LICENSE).
 
-Este proyecto es una obra derivada del proyecto de código abierto MediaCrawler (se reconstruyeron la WebUI, el diseño de interacción y la ejecución local); los derechos de autor de la obra original pertenecen a su autor. Según exige la licencia, el aviso de derechos de autor original y la declaración de licencia se conservan en `LICENSE` y en los comentarios de cabecera de los archivos fuente.
+Este proyecto es una obra derivada del proyecto de código abierto MediaCrawler (se reconstruyeron la WebUI, el diseño de interacción y la ejecución local); los derechos de autor de la obra original pertenecen a su autor. Según exige la licencia, el aviso de derechos de autor original y la declaración de licencia se conservan íntegramente en `LICENSE`.

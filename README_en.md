@@ -130,6 +130,17 @@ More docs: [Excel export](docs/excel_export_guide.md), [word cloud](docs/词云�
 └── pyproject.toml
 ```
 
+## References & credits
+
+The implementation borrows ideas and code from the following public resources and open-source projects:
+
+- **Xiaohongshu signing**: [Cloxl/xhshow](https://github.com/Cloxl/xhshow)
+- **Xiaohongshu client**: [ReaJason/xhs](https://github.com/ReaJason/xhs)
+- **Zhihu signing script**: [tiam-bloom/zhihuQuestionAnswer](https://github.com/tiam-bloom/zhihuQuestionAnswer) (`libs/zhihu.js` is adapted from its `zhihuvmp.js`)
+- **SMS forwarding**: [pppscn/SmsForwarder](https://github.com/pppscn/SmsForwarder) (phone + verification-code login flow)
+- **Tunneling**: [ngrok docs](https://ngrok.com/docs/)
+- **Browser automation**: [Playwright](https://playwright.dev/)
+
 ## Notice & disclaimer
 
 > [!CAUTION]
@@ -144,4 +155,4 @@ More docs: [Excel export](docs/excel_export_guide.md), [word cloud](docs/词云�
 
 Released under the **NON-COMMERCIAL LEARNING LICENSE 1.1** — see [LICENSE](LICENSE).
 
-This project is a derivative of the open-source project MediaCrawler (WebUI, interaction design and local runtime were rebuilt); copyright of the original work belongs to its author. As required by the license, the original copyright notice and license statement are retained in `LICENSE` and in source file header comments.
+This project is a derivative of the open-source project MediaCrawler (WebUI, interaction design and local runtime were rebuilt); copyright of the original work belongs to its author. As required by the license, the original copyright notice and license statement are fully retained in `LICENSE`.

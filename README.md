@@ -130,6 +130,17 @@ data/{platform}/media/{帖子ID}/
 └── pyproject.toml
 ```
 
+## 参考与致谢
+
+项目在实现过程中参考、借用了以下公开资料与开源项目，在此致谢：
+
+- **小红书签名**：[Cloxl/xhshow](https://github.com/Cloxl/xhshow)
+- **小红书客户端实现**：[ReaJason/xhs](https://github.com/ReaJason/xhs)
+- **知乎签名脚本**：[tiam-bloom/zhihuQuestionAnswer](https://github.com/tiam-bloom/zhihuQuestionAnswer)（`libs/zhihu.js` 基于其 `zhihuvmp.js` 修改）
+- **短信转发**：[pppscn/SmsForwarder](https://github.com/pppscn/SmsForwarder)（手机号 + 验证码登录方案）
+- **内网穿透**：[ngrok 文档](https://ngrok.com/docs/)
+- **浏览器自动化**：[Playwright](https://playwright.dev/)
+
 ## 使用须知与免责声明
 
 > [!CAUTION]
@@ -144,4 +155,4 @@ data/{platform}/media/{帖子ID}/
 
 本项目遵循 [LICENSE](LICENSE) 中的 **非商业学习使用许可证 1.1（NON-COMMERCIAL LEARNING LICENSE 1.1）**。
 
-本项目基于开源项目 MediaCrawler 改造（重构了 WebUI、界面交互与本地运行方式），原项目版权归其作者所有。按许可证要求，原始版权声明与许可声明保留在 `LICENSE` 及源文件头部注释中。
+本项目基于开源项目 MediaCrawler 改造（重构了 WebUI、界面交互与本地运行方式），原项目版权归其作者所有。按许可证要求，原始版权声明与许可声明完整保留在 `LICENSE` 中。

@@ -1,89 +1,54 @@
-import {defineConfig} from 'vitepress'
-import {withMermaid} from 'vitepress-plugin-mermaid'
+import { defineConfig } from 'vitepress'
+import { withMermaid } from 'vitepress-plugin-mermaid'
 
 // https://vitepress.dev/reference/site-config
 export default withMermaid(defineConfig({
-    title: "MediaCrawler自媒体爬虫",
-    description: "小红书爬虫，抖音爬虫， 快手爬虫， B站爬虫， 微博爬虫，百度贴吧爬虫，知乎爬虫...。  ",
+    title: 'Crawler Studio 文档',
+    description: '多平台内容采集工作台：小红书、抖音、快手、B 站、微博、贴吧、知乎',
     lastUpdated: true,
-    base: '/MediaCrawler/',
-    head: [
-        [
-            'script',
-            {async: '', src: 'https://www.googletagmanager.com/gtag/js?id=G-5TK7GF3KK1'}
-        ],
-        [
-            'script',
-            {},
-            `window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-5TK7GF3KK1');`
-        ]
-    ],
+    base: '/CrawlerStudio/',
     themeConfig: {
         editLink: {
-            pattern: 'https://github.com/NanmiCoder/MediaCrawler/tree/main/docs/:path'
+            pattern: 'https://github.com/ZehonRyu/CrawlerStudio/tree/main/docs/:path'
         },
         search: {
             provider: 'local'
         },
-        // https://vitepress.dev/reference/default-theme-config
         nav: [
-            {text: '首页', link: '/'},
-            {text: '联系我', link: '/作者介绍'},
-            {text: '支持我', link: '/知识付费介绍'},
+            { text: '首页', link: '/' },
+            { text: '架构', link: '/项目架构文档' },
+            { text: '常见问题', link: '/常见问题' },
         ],
-
         sidebar: [
             {
-                text: '作者介绍',
-                link: '/作者介绍',
-            },
-            {
-                text: 'MediaCrawler使用文档',
+                text: '使用指南',
                 items: [
-                    {text: '基本使用', link: '/'},
-                    {text: '项目架构文档', link: '/项目架构文档'},
-                    {text: '常见问题汇总', link: '/常见问题'},
-                    {text: 'IP代理使用', link: '/代理使用'},
-                    {text: '词云图使用', link: '/词云图使用配置'},
-                    {text: '项目目录结构', link: '/项目代码结构'},
-                    {text: '手机号登录说明', link: '/手机号登录说明'},
+                    { text: '快速开始', link: '/' },
+                    { text: '本地环境管理', link: '/原生环境管理文档' },
+                    { text: 'CDP 模式使用指南', link: '/CDP模式使用指南' },
+                    { text: 'IP 代理使用', link: '/代理使用' },
+                    { text: '手机号登录说明', link: '/手机号登录说明' },
+                    { text: '常见问题', link: '/常见问题' },
                 ]
             },
             {
-                text: '知识付费',
+                text: '数据与导出',
                 items: [
-                    {text: '知识付费介绍', link: '/知识付费介绍'},
-                    {text: 'MediaCrawlerPro订阅', link: '/mediacrawlerpro订阅'},
-                    {
-                        text: 'MediaCrawler源码剖析课',
-                        link: 'https://relakkes.feishu.cn/wiki/JUgBwdhIeiSbAwkFCLkciHdAnhh'
-                    },
+                    { text: '数据存储指南', link: '/data_storage_guide' },
+                    { text: 'Excel 导出说明', link: '/excel_export_guide' },
+                    { text: '词云图使用配置', link: '/词云图使用配置' },
                 ]
             },
             {
-                text: 'MediaCrawler项目交流群',
-                link: '/微信交流群',
-            },
-            {
-                text: '爬虫入门教程分享',
+                text: '架构设计',
                 items: [
-                    {text: "我写的爬虫入门教程", link: 'https://github.com/NanmiCoder/CrawlerTutorial'}
+                    { text: '项目架构文档', link: '/项目架构文档' },
+                    { text: '项目代码结构', link: '/项目代码结构' },
                 ]
             },
-            {
-                text: 'MediaCrawler捐赠名单',
-                items: [
-                    {text: "捐赠名单", link: '/捐赠名单'}
-                ]
-            },
-
         ],
-
         socialLinks: [
-            {icon: 'github', link: 'https://github.com/NanmiCoder/MediaCrawler'}
+            { icon: 'github', link: 'https://github.com/ZehonRyu/CrawlerStudio' }
         ]
     }
 }))
