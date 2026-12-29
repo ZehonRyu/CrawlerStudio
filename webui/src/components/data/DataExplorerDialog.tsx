@@ -19,9 +19,10 @@ export function DataExplorerDialog() {
         <Button
           variant="outline"
           size="sm"
-          className="h-8 rounded-lg border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-slate-300 hover:border-indigo-400/40 hover:bg-white/[0.07] hover:text-slate-100"
+          className="h-7 rounded-md border-cyber-border-subtle bg-cyber-bg-panel px-2 text-[11px] font-normal text-cyber-text-secondary hover:border-cyber-neon-cyan/35 hover:text-cyber-neon-cyan"
+          title="浏览 data/ 目录里的采集结果，可预览与下载"
         >
-          <Database className="w-3.5 h-3.5" />
+          <Database className="mr-1 h-3 w-3" />
           {t('dialog.button')}
         </Button>
       </DialogTrigger>

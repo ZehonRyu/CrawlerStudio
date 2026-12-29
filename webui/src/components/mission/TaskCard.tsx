@@ -1,6 +1,7 @@
-import { Focus, Square, MonitorPlay } from 'lucide-react'
+﻿import type { MouseEvent } from 'react'
+import { Focus, Square, MonitorPlay, Download } from 'lucide-react'
 import { useTaskStore } from '@/store/taskStore'
-import { tasksApi } from '@/lib/api'
+import { tasksApi, downloadUrl } from '@/lib/api'
 import { formatElapsed, platformMeta, stateMeta } from '@/lib/mission'
 import type { TaskSummary } from '@/types/crawler'
 
@@ -21,7 +22,8 @@ export function TaskCard({ task, focused, nowMs }: TaskCardProps) {
   const needsLogin = Boolean(pendingQr[task.id])
   const active = task.state === 'running' || task.state === 'queued' || task.state === 'stopping'
 
-  const stop = async () => {
+  const stop = async (event: MouseEvent) => {
+    event.stopPropagation()
     try {
       await tasksApi.stop(task.id)
     } catch {
@@ -29,9 +31,15 @@ export function TaskCard({ task, focused, nowMs }: TaskCardProps) {
     }
   }
 
+  const exportReport = async (event: MouseEvent) => {
+    event.stopPropagation()
+    await downloadUrl(tasksApi.exportUrl(task.id, 'md'), `${task.id}_报告.md`)
+  }
+
   return (
     <div
-      className={`group relative flex flex-col gap-2.5 rounded-xl border bg-cyber-bg-panel p-3 transition-colors ${
+      onClick={() => setFocused(task.id)}
+      className={`group relative flex cursor-pointer flex-col gap-2.5 rounded-xl border bg-cyber-bg-panel p-3 transition-colors ${
         focused
           ? 'border-cyber-neon-cyan/45'
           : 'border-cyber-border-subtle hover:border-cyber-neon-cyan/25'
@@ -39,21 +47,24 @@ export function TaskCard({ task, focused, nowMs }: TaskCardProps) {
     >
       {/* 头部：平台 / 任务号 / 状态 */}
       <div className="flex items-start justify-between gap-2">
-        <button
-          onClick={() => setFocused(task.id)}
-          className="flex min-w-0 items-center gap-2 text-left"
-          title="点击把现场画面切到这个任务"
-        >
+        <div className="flex min-w-0 items-center gap-2">
           <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${platform.chip}`}>
             {platform.label}
           </span>
           <span className="truncate font-mono text-[11px] text-cyber-text-muted">{task.id}</span>
-        </button>
-        <div className="flex items-center gap-1.5">
+        </div>
+        <div className="flex items-center gap-1">
           <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] ring-1 ring-inset ${state.chip}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${state.dot}`} />
             {state.label}
           </span>
+          <button
+            onClick={exportReport}
+            className="rounded-md p-1 text-cyber-text-muted transition-colors hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary"
+            title="导出这个任务的报告（Markdown：参数 + 计数 + 事件时间线）"
+          >
+            <Download className="h-3 w-3" />
+          </button>
           {active && (
             <button
               onClick={stop}
@@ -86,10 +97,9 @@ export function TaskCard({ task, focused, nowMs }: TaskCardProps) {
         </div>
 
         {/* 缩略现场：看得见它在动，比进度条更可信 */}
-        <button
-          onClick={() => setFocused(task.id)}
+        <div
           className="relative h-[46px] w-[72px] flex-shrink-0 overflow-hidden rounded-md border border-cyber-border-subtle bg-cyber-bg-tertiary"
-          title={frame ? '实时画面（点击放大）' : '暂无画面'}
+          title={frame ? '实时画面（点击看大图）' : '暂无画面'}
         >
           {frame ? (
             <img src={frame.src} alt={`${task.id} 现场画面`} className="h-full w-full object-cover object-top" />
@@ -103,7 +113,7 @@ export function TaskCard({ task, focused, nowMs }: TaskCardProps) {
               待扫码
             </span>
           )}
-        </button>
+        </div>
       </div>
 
       {/* 进度条：只表达"进行到哪"，不做动画特效 */}

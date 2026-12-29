@@ -31,7 +31,10 @@ function App() {
     <div className="cyber-grid relative flex h-screen flex-col overflow-hidden">
       {/* License Disclaimer Modal - Shows first or when triggered */}
       {(!licenseAccepted || showDisclaimer) && (
-        <LicenseDisclaimer onAccept={handleLicenseAccept} />
+        <LicenseDisclaimer
+          onAccept={handleLicenseAccept}
+          onClose={showDisclaimer ? () => setShowDisclaimer(false) : undefined}
+        />
       )}
 
       {/* Environment Check Modal - Shows after license accepted */}

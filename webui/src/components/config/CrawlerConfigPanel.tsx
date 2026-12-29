@@ -7,6 +7,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { useCrawlerStore } from '@/store/crawlerStore'
 import { usePlatforms, useConfigOptions, useStartCrawler, useStopCrawler } from '@/hooks/useCrawler'
 import { ParsedIdList } from './ParsedIdList'
@@ -148,11 +156,14 @@ type OptionRowProps = {
 function OptionRow({ checked, onCheckedChange, disabled, icon: Icon, title, hint }: OptionRowProps) {
   return (
     <div
-      className={`flex items-start gap-3 rounded-xl border border-cyber-border-subtle bg-cyber-bg-tertiary/60 px-3.5 py-3 transition-colors hover:border-cyber-neon-cyan/25 ${
-        disabled ? 'opacity-60' : ''
+      onClick={() => {
+        if (!disabled) onCheckedChange?.(!checked)
+      }}
+      className={`flex items-start gap-3 rounded-xl border border-cyber-border-subtle bg-cyber-bg-tertiary/60 px-3.5 py-3 transition-colors ${
+        disabled ? 'opacity-60' : 'cursor-pointer hover:border-cyber-neon-cyan/25'
       }`}
     >
-      <div className="pt-0.5">
+      <div className="pt-0.5" onClick={(event) => event.stopPropagation()}>
         <Checkbox
           checked={checked}
           onCheckedChange={onCheckedChange}
@@ -200,7 +211,11 @@ export function CrawlerConfigPanel() {
     startCrawler(config)
   }
 
+  // 停止全部会中断所有任务，误点代价高，所以先确认一次
+  const [confirmStopOpen, setConfirmStopOpen] = useState(false)
+
   const handleStop = () => {
+    setConfirmStopOpen(false)
     stopCrawler()
   }
 
@@ -230,7 +245,7 @@ export function CrawlerConfigPanel() {
 
   const stopButton = isRunning ? (
     <Button
-      onClick={handleStop}
+      onClick={() => setConfirmStopOpen(true)}
       disabled={isBusy}
       className={`rounded-xl border border-rose-500/30 bg-rose-500/10 text-sm font-semibold tracking-tight text-rose-600 transition-colors hover:bg-rose-500/15 dark:text-rose-400 ${
         collapsed ? 'h-9 px-3' : 'h-12 px-5'
@@ -240,6 +255,30 @@ export function CrawlerConfigPanel() {
       {isStopping ? t('button.stopping') : t('button.stopAll')}
     </Button>
   ) : null
+
+  const stopConfirm = (
+    <Dialog open={confirmStopOpen} onOpenChange={setConfirmStopOpen}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>停止全部任务？</DialogTitle>
+          <DialogDescription>
+            正在运行和排队的任务都会被结束。已抓到的数据会保留在 data/ 目录，任务报告可在卡片上导出。
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={() => setConfirmStopOpen(false)}>
+            取消
+          </Button>
+          <Button
+            onClick={handleStop}
+            className="bg-rose-600 text-white hover:bg-rose-500"
+          >
+            确认停止
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
 
   /* ---------------- 收起态：一行摘要，屏幕全留给指挥舱 ---------------- */
   if (collapsed) {
@@ -272,6 +311,7 @@ export function CrawlerConfigPanel() {
           {startButton}
           {stopButton}
         </div>
+        {stopConfirm}
       </div>
     )
   }
@@ -388,6 +428,7 @@ export function CrawlerConfigPanel() {
                 value={config.specified_ids}
                 platform={config.platform}
                 type="detail"
+                onChange={(text) => updateConfig({ specified_ids: text })}
                 disabled={isDisabled}
               />
               {config.platform === 'xhs' && (
@@ -411,6 +452,7 @@ export function CrawlerConfigPanel() {
                 value={config.creator_ids}
                 platform={config.platform}
                 type="creator"
+                onChange={(text) => updateConfig({ creator_ids: text })}
                 disabled={isDisabled}
               />
               {config.platform === 'dy' && (
@@ -565,6 +607,8 @@ export function CrawlerConfigPanel() {
           {t('button.parallelHint')}
         </p>
       </div>
+
+      {stopConfirm}
     </div>
   )
 }

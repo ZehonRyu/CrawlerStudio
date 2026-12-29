@@ -1,215 +1,270 @@
 # -*- coding: utf-8 -*-
 # Crawler Studio · 仅供学习与研究使用，详细条款见项目根目录 LICENSE。
 
-import os
+"""数据目录浏览 / 预览 / 下载。
+
+抓取产物默认是 **jsonl**（`SAVE_DATA_OPTION="jsonl"`），所以这里必须原生支持
+`.jsonl`：列表里能看到、能统计行数、能预览前 N 条、能原样下载。
+"""
+
 import json
+import os
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
 router = APIRouter(prefix="/data", tags=["data"])
 
-# Data directory
 DATA_DIR = Path(__file__).parent.parent.parent / "data"
 
+# 可浏览的文件类型：jsonl 是默认存储格式，必须在内
+SUPPORTED_EXTENSIONS = {".json", ".jsonl", ".csv", ".xlsx", ".xls", ".md", ".txt"}
 
-def get_file_info(file_path: Path) -> dict:
-    """Get file information"""
-    stat = file_path.stat()
-    record_count = None
+# 平台目录别名（data/ 下既有 dy 也有 douyin 这类目录，统一归一到短名）
+PLATFORM_ALIASES = {
+    "xhs": "xhs",
+    "xiaohongshu": "xhs",
+    "redbook": "xhs",
+    "dy": "dy",
+    "douyin": "dy",
+    "ks": "ks",
+    "kuaishou": "ks",
+    "bili": "bili",
+    "bilibili": "bili",
+    "wb": "wb",
+    "weibo": "wb",
+    "tieba": "tieba",
+    "baidutieba": "tieba",
+    "zhihu": "zhihu",
+}
 
-    # Try to get record count
+
+def normalize_platform(name: str) -> Optional[str]:
+    """把路径里出现的目录名归一成短平台名。"""
+    key = name.strip().lower().replace("-", "").replace("_", "")
+    return PLATFORM_ALIASES.get(key)
+
+
+def detect_platform(rel_path: str) -> Optional[str]:
+    """从相对路径里猜平台：取第一个能识别的目录/文件名片段。"""
+    for part in Path(rel_path).parts:
+        found = normalize_platform(part)
+        if found:
+            return found
+    lowered = rel_path.lower()
+    for token, short in PLATFORM_ALIASES.items():
+        if token in lowered:
+            return short
+    return None
+
+
+def _count_lines(path: Path) -> Optional[int]:
+    """jsonl / csv / txt 的行数（csv 去掉表头）。"""
     try:
-        if file_path.suffix == ".json":
+        with open(path, "r", encoding="utf-8", errors="ignore") as f:
+            total = sum(1 for line in f if line.strip())
+        return max(0, total - 1) if path.suffix.lower() == ".csv" else total
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def get_file_info(file_path: Path) -> Dict[str, Any]:
+    """文件元信息：大小、修改时间、条数、平台、类型。"""
+    stat = file_path.stat()
+    rel = str(file_path.relative_to(DATA_DIR)).replace("\\", "/")
+    record_count: Optional[int] = None
+    suffix = file_path.suffix.lower()
+
+    try:
+        if suffix == ".json":
             with open(file_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                if isinstance(data, list):
-                    record_count = len(data)
-        elif file_path.suffix == ".csv":
-            with open(file_path, "r", encoding="utf-8") as f:
-                record_count = sum(1 for _ in f) - 1  # Subtract header row
-    except Exception:
-        pass
+            if isinstance(data, list):
+                record_count = len(data)
+            else:
+                record_count = 1
+        elif suffix in (".jsonl", ".csv"):
+            record_count = _count_lines(file_path)
+        elif suffix in (".xlsx", ".xls"):
+            import pandas as pd  # 局部导入：没装 pandas 也不影响 JSON/JSONL 浏览
+
+            record_count = len(pd.read_excel(file_path, usecols=[0]))
+    except Exception:  # noqa: BLE001
+        record_count = None
 
     return {
         "name": file_path.name,
-        "path": str(file_path.relative_to(DATA_DIR)),
+        "path": rel,
         "size": stat.st_size,
         "modified_at": stat.st_mtime,
         "record_count": record_count,
-        "type": file_path.suffix[1:] if file_path.suffix else "unknown"
+        "type": suffix[1:] if suffix else "unknown",
+        "platform": detect_platform(rel),
     }
 
 
 @router.get("/files")
 async def list_data_files(platform: Optional[str] = None, file_type: Optional[str] = None):
-    """Get data file list"""
+    """数据文件列表（可按平台 / 类型过滤，平台支持 dy/douyin 这类别名）。"""
     if not DATA_DIR.exists():
         return {"files": []}
 
-    files = []
-    supported_extensions = {".json", ".csv", ".xlsx", ".xls"}
+    wanted_platform = normalize_platform(platform) if platform else None
+    files: List[Dict[str, Any]] = []
 
-    for root, dirs, filenames in os.walk(DATA_DIR):
+    for root, _dirs, filenames in os.walk(DATA_DIR):
         root_path = Path(root)
         for filename in filenames:
             file_path = root_path / filename
-            if file_path.suffix.lower() not in supported_extensions:
+            if file_path.suffix.lower() not in SUPPORTED_EXTENSIONS:
                 continue
-
-            # Platform filter
-            if platform:
-                rel_path = str(file_path.relative_to(DATA_DIR))
-                if platform.lower() not in rel_path.lower():
-                    continue
-
-            # Type filter
-            if file_type and file_path.suffix[1:].lower() != file_type.lower():
-                continue
-
             try:
-                files.append(get_file_info(file_path))
-            except Exception:
+                info = get_file_info(file_path)
+            except Exception:  # noqa: BLE001
                 continue
+            if wanted_platform and info["platform"] != wanted_platform:
+                continue
+            if file_type and info["type"] != file_type.lower().lstrip("."):
+                continue
+            files.append(info)
 
-    # Sort by modification time (newest first)
     files.sort(key=lambda x: x["modified_at"], reverse=True)
-
     return {"files": files}
+
+
+def _resolve(file_path: str) -> Path:
+    full_path = DATA_DIR / file_path
+    if not full_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    if not full_path.is_file():
+        raise HTTPException(status_code=400, detail="Not a file")
+    try:
+        full_path.resolve().relative_to(DATA_DIR.resolve())
+    except ValueError:
+        raise HTTPException(status_code=403, detail="Access denied")
+    return full_path
 
 
 @router.get("/files/{file_path:path}")
 async def get_file_content(file_path: str, preview: bool = True, limit: int = 100):
-    """Get file content or preview"""
-    full_path = DATA_DIR / file_path
+    """预览前 N 条（preview=true）或直接下载原文件。"""
+    full_path = _resolve(file_path)
+    suffix = full_path.suffix.lower()
 
-    if not full_path.exists():
-        raise HTTPException(status_code=404, detail="File not found")
+    if not preview:
+        return FileResponse(path=full_path, filename=full_path.name,
+                            media_type="application/octet-stream")
 
-    if not full_path.is_file():
-        raise HTTPException(status_code=400, detail="Not a file")
-
-    # Security check: ensure within DATA_DIR
     try:
-        full_path.resolve().relative_to(DATA_DIR.resolve())
-    except ValueError:
-        raise HTTPException(status_code=403, detail="Access denied")
+        if suffix == ".json":
+            with open(full_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list):
+                return {"data": data[:limit], "total": len(data)}
+            return {"data": data, "total": 1}
 
-    if preview:
-        # Return preview data
-        try:
-            if full_path.suffix == ".json":
-                with open(full_path, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                    if isinstance(data, list):
-                        return {"data": data[:limit], "total": len(data)}
-                    return {"data": data, "total": 1}
-            elif full_path.suffix == ".csv":
-                import csv
-                with open(full_path, "r", encoding="utf-8") as f:
-                    reader = csv.DictReader(f)
-                    rows = []
-                    for i, row in enumerate(reader):
-                        if i >= limit:
-                            break
+        if suffix == ".jsonl":
+            rows: List[Any] = []
+            total = 0
+            with open(full_path, "r", encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    total += 1
+                    if len(rows) < limit:
+                        try:
+                            rows.append(json.loads(line))
+                        except json.JSONDecodeError:
+                            rows.append({"_raw": line[:500]})
+            columns: List[str] = []
+            for row in rows:
+                if isinstance(row, dict):
+                    for key in row:
+                        if key not in columns:
+                            columns.append(key)
+            return {"data": rows, "total": total, "columns": columns or None}
+
+        if suffix == ".csv":
+            import csv
+
+            with open(full_path, "r", encoding="utf-8", errors="replace") as f:
+                reader = csv.DictReader(f)
+                rows = []
+                total = 0
+                for row in reader:
+                    total += 1
+                    if len(rows) < limit:
                         rows.append(row)
-                    # Re-read to get total count
-                    f.seek(0)
-                    total = sum(1 for _ in f) - 1
-                    return {"data": rows, "total": total}
-            elif full_path.suffix.lower() in (".xlsx", ".xls"):
-                import pandas as pd
-                # Read first limit rows
-                df = pd.read_excel(full_path, nrows=limit)
-                # Get total row count (only read first column to save memory)
-                df_count = pd.read_excel(full_path, usecols=[0])
-                total = len(df_count)
-                # Convert to list of dictionaries, handle NaN values
-                rows = df.where(pd.notnull(df), None).to_dict(orient='records')
-                return {
-                    "data": rows,
-                    "total": total,
-                    "columns": list(df.columns)
-                }
-            else:
-                raise HTTPException(status_code=400, detail="Unsupported file type for preview")
-        except json.JSONDecodeError:
-            raise HTTPException(status_code=400, detail="Invalid JSON file")
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
-    else:
-        # Return file download
-        return FileResponse(
-            path=full_path,
-            filename=full_path.name,
-            media_type="application/octet-stream"
-        )
+            return {"data": rows, "total": total}
+
+        if suffix in (".xlsx", ".xls"):
+            import pandas as pd
+
+            df = pd.read_excel(full_path, nrows=limit)
+            total = len(pd.read_excel(full_path, usecols=[0]))
+            rows = df.where(pd.notnull(df), None).to_dict(orient="records")
+            return {"data": rows, "total": total, "columns": list(df.columns)}
+
+        if suffix in (".md", ".txt"):
+            with open(full_path, "r", encoding="utf-8", errors="replace") as f:
+                lines = [line.rstrip("\n") for line in f]
+            return {"data": [{"line": i + 1, "text": t} for i, t in enumerate(lines[:limit])],
+                    "total": len(lines), "columns": ["line", "text"]}
+
+        raise HTTPException(status_code=400, detail="Unsupported file type for preview")
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Invalid JSON file")
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc))
 
 
 @router.get("/download/{file_path:path}")
 async def download_file(file_path: str):
-    """Download file"""
-    full_path = DATA_DIR / file_path
-
-    if not full_path.exists():
-        raise HTTPException(status_code=404, detail="File not found")
-
-    if not full_path.is_file():
-        raise HTTPException(status_code=400, detail="Not a file")
-
-    # Security check
-    try:
-        full_path.resolve().relative_to(DATA_DIR.resolve())
-    except ValueError:
-        raise HTTPException(status_code=403, detail="Access denied")
-
-    return FileResponse(
-        path=full_path,
-        filename=full_path.name,
-        media_type="application/octet-stream"
-    )
+    """原样下载（浏览器另存为）。"""
+    full_path = _resolve(file_path)
+    return FileResponse(path=full_path, filename=full_path.name,
+                        media_type="application/octet-stream")
 
 
 @router.get("/stats")
 async def get_data_stats():
-    """Get data statistics"""
+    """数据概览：文件数 / 总大小 / 按平台 / 按类型 / 最新更新时间。"""
     if not DATA_DIR.exists():
-        return {"total_files": 0, "total_size": 0, "by_platform": {}, "by_type": {}}
+        return {"total_files": 0, "total_size": 0, "by_platform": {},
+                "by_type": {}, "latest_at": None}
 
-    stats = {
+    stats: Dict[str, Any] = {
         "total_files": 0,
         "total_size": 0,
         "by_platform": {},
-        "by_type": {}
+        "by_type": {},
+        "latest_at": None,
     }
 
-    supported_extensions = {".json", ".csv", ".xlsx", ".xls"}
-
-    for root, dirs, filenames in os.walk(DATA_DIR):
+    for root, _dirs, filenames in os.walk(DATA_DIR):
         root_path = Path(root)
         for filename in filenames:
             file_path = root_path / filename
-            if file_path.suffix.lower() not in supported_extensions:
+            if file_path.suffix.lower() not in SUPPORTED_EXTENSIONS:
                 continue
-
             try:
                 stat = file_path.stat()
-                stats["total_files"] += 1
-                stats["total_size"] += stat.st_size
-
-                # Statistics by type
-                file_type = file_path.suffix[1:].lower()
-                stats["by_type"][file_type] = stats["by_type"].get(file_type, 0) + 1
-
-                # Statistics by platform (inferred from path)
-                rel_path = str(file_path.relative_to(DATA_DIR))
-                for platform in ["xhs", "dy", "ks", "bili", "wb", "tieba", "zhihu"]:
-                    if platform in rel_path.lower():
-                        stats["by_platform"][platform] = stats["by_platform"].get(platform, 0) + 1
-                        break
-            except Exception:
+            except Exception:  # noqa: BLE001
                 continue
+            stats["total_files"] += 1
+            stats["total_size"] += stat.st_size
+            stats["latest_at"] = max(stats["latest_at"] or 0, stat.st_mtime)
+
+            file_type = file_path.suffix[1:].lower()
+            stats["by_type"][file_type] = stats["by_type"].get(file_type, 0) + 1
+
+            platform = detect_platform(str(file_path.relative_to(DATA_DIR)).replace("\\", "/"))
+            if platform:
+                stats["by_platform"][platform] = stats["by_platform"].get(platform, 0) + 1
 
     return stats

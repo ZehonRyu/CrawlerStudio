@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { LayoutGrid, RefreshCw, ScrollText } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { LayoutGrid, RefreshCw, ScrollText, Check } from 'lucide-react'
 import { Terminal } from '@/components/console/Terminal'
+import { DataExplorerDialog } from '@/components/data/DataExplorerDialog'
 import { useTaskStream } from '@/hooks/useTaskStream'
 import { tasksApi } from '@/lib/api'
 import { useTaskStore } from '@/store/taskStore'
@@ -21,15 +22,22 @@ export function MissionControl() {
   useTaskStream()
 
   const [view, setView] = useState<View>('console')
+  const [synced, setSynced] = useState(false)
+  const flashTimer = useRef<number | null>(null)
   const applySnapshot = useTaskStore((s) => s.applySnapshot)
 
-  const resync = async () => {
+  const resync = async (flash = false) => {
     try {
       const [{ data: tasks }, { data: gate }] = await Promise.all([
         tasksApi.list(),
         tasksApi.getGate(),
       ])
       applySnapshot(tasks, gate.gate)
+      if (flash) {
+        setSynced(true)
+        if (flashTimer.current) window.clearTimeout(flashTimer.current)
+        flashTimer.current = window.setTimeout(() => setSynced(false), 1400)
+      }
     } catch {
       /* 后端还没起来时不打扰用户，WS 会自己重连 */
     }
@@ -39,11 +47,14 @@ export function MissionControl() {
     void resync()
     // 兜底轮询：WS 只发增量，卡片上的进度/页码用 REST 定期校准（3s 一次，成本可忽略）
     const timer = setInterval(() => void resync(), 3000)
-    return () => clearInterval(timer)
+    return () => {
+      clearInterval(timer)
+      if (flashTimer.current) window.clearTimeout(flashTimer.current)
+    }
   }, [])
 
   return (
-    <div className="flex min-h-0 flex-col gap-3 h-[calc(100vh-250px)] min-h-[520px]">
+    <div className="flex h-[calc(100vh-250px)] min-h-[520px] flex-col gap-3">
       <div className="flex flex-shrink-0 items-center justify-between gap-2">
         <div className="flex items-center gap-1 rounded-lg border border-cyber-border-subtle bg-cyber-bg-panel p-0.5">
           <button
@@ -70,14 +81,17 @@ export function MissionControl() {
           </button>
         </div>
 
-        <button
-          onClick={() => void resync()}
-          className="inline-flex items-center gap-1.5 rounded-md border border-cyber-border-subtle bg-cyber-bg-panel px-2 py-1 text-[11px] text-cyber-text-secondary transition-colors hover:border-cyber-neon-cyan/35 hover:text-cyber-neon-cyan"
-          title="按 REST 重新拉一次任务列表与并发闸门（WS 断线时用）"
-        >
-          <RefreshCw className="h-3 w-3" />
-          重新同步
-        </button>
+        <div className="flex items-center gap-1.5">
+          <DataExplorerDialog />
+          <button
+            onClick={() => void resync(true)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-cyber-border-subtle bg-cyber-bg-panel px-2 py-1 text-[11px] text-cyber-text-secondary transition-colors hover:border-cyber-neon-cyan/35 hover:text-cyber-neon-cyan"
+            title="按 REST 重新拉一次任务列表与并发闸门（WS 断线时用）"
+          >
+            {synced ? <Check className="h-3 w-3 text-emerald-500" /> : <RefreshCw className="h-3 w-3" />}
+            {synced ? '已同步' : '重新同步'}
+          </button>
+        </div>
       </div>
 
       {view === 'raw' ? (

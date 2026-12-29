@@ -144,6 +144,15 @@ def main() -> int:
             page.wait_for_timeout(2000)
         page.screenshot(path=str(OUT / "console-light.png"))
 
+        # 浅色下的数据管理（导出入口）单独留一张，方便检查双主题下弹窗是否可读
+        data_btn = page.locator("main button", has_text="数据管理").first
+        if data_btn.count():
+            data_btn.click()
+            page.wait_for_timeout(1800)
+            page.screenshot(path=str(OUT / "console-light-data.png"))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(400)
+
         print("---- 任务矩阵文本 ----")
         print(text[:1200])
         print("---- 统计 ----")

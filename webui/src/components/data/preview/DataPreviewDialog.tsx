@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { dataApi } from '@/lib/api'
+import { dataApi, downloadUrl } from '@/lib/api'
 import { DataPreviewTable } from './DataPreviewTable'
 import type { DataFile } from '@/types/crawler'
 
@@ -32,8 +32,7 @@ export function DataPreviewDialog({ file, open, onOpenChange }: DataPreviewDialo
   })
 
   const handleDownload = () => {
-    const url = dataApi.getDownloadUrl(file.path)
-    window.open(url, '_blank')
+    void downloadUrl(dataApi.getDownloadUrl(file.path), file.name)
   }
 
   return (

@@ -1,152 +1,198 @@
-import { useState, useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { FolderOpen, RefreshCw } from 'lucide-react'
 import { dataApi } from '@/lib/api'
+import { platformMeta } from '@/lib/mission'
+import { formatFileSize } from '@/lib/utils'
 import { FileCard } from './FileCard'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import type { DataFile } from '@/types/crawler'
 
-// 从文件名提取类别
+// 从文件名提取类别：creator_contents_xxx / search_comments_xxx / 作品清单_xxx …
+// 只有已知前缀才单独成类，其余统一归到"其他"，避免一堆一次性 chip
+const KNOWN_PREFIXES = [
+  'creator_contents',
+  'search_contents',
+  'search_comments',
+  'search_videos',
+  'search_creators',
+  'search_notes',
+  'detail_contents',
+]
+
 function extractCategory(filename: string): string {
-  // 文件名格式: search_comments_xxx, search_creators_xxx, search_videos_xxx 等
-  const match = filename.match(/^(search_\w+?)_/)
-  if (match) {
-    return match[1]
-  }
-  // 其他格式尝试提取前缀
-  const parts = filename.split('_')
-  if (parts.length >= 2) {
-    return `${parts[0]}_${parts[1]}`
-  }
+  const lower = filename.toLowerCase()
+  const match = lower.match(/^([a-z]+_[a-z]+)/)
+  if (match && KNOWN_PREFIXES.includes(match[1])) return match[1]
+  if (lower.startsWith('asr')) return 'asr'
+  if (filename.startsWith('作品清单')) return 'works'
+  if (/\.(md|txt)$/i.test(filename)) return 'docs'
   return 'other'
 }
 
-// 类别显示名称
-function getCategoryLabel(category: string): string {
-  const labels: Record<string, string> = {
-    'search_comments': 'Comments',
-    'search_creators': 'Creators',
-    'search_videos': 'Videos',
-    'search_contents': 'Contents',
-    'search_notes': 'Notes',
-    'other': 'Other',
-  }
-  return labels[category] || category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+const CATEGORY_LABELS: Record<string, string> = {
+  creator_contents: '作者作品',
+  search_contents: '搜索结果',
+  search_videos: '视频列表',
+  search_comments: '评论',
+  search_creators: '作者列表',
+  search_notes: '笔记',
+  detail_contents: '详情',
+  asr: '转写',
+  works: '作品清单',
+  docs: '文档',
+  other: '其他',
 }
+
+const PLATFORM_FILTERS = ['all', 'dy', 'xhs', 'ks', 'bili', 'wb', 'tieba', 'zhihu']
 
 export function DataExplorer() {
   const { t } = useTranslation('data')
   const [activeTab, setActiveTab] = useState<string>('all')
+  const [platform, setPlatform] = useState<string>('all')
 
-  const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: ['dataFiles'],
+  const filesQuery = useQuery({
+    queryKey: ['dataFiles', platform],
     queryFn: async () => {
-      const { data } = await dataApi.getFiles()
+      const { data } = await dataApi.getFiles(platform === 'all' ? undefined : platform)
       return data.files
     },
+    refetchInterval: 15000,
   })
 
-  const files = data || []
+  const statsQuery = useQuery({
+    queryKey: ['dataStats'],
+    queryFn: async () => {
+      const { data } = await dataApi.getStats()
+      return data as { total_files: number; total_size: number; by_platform: Record<string, number> }
+    },
+    refetchInterval: 30000,
+  })
 
-  // 按类别分组文件
-  const { categories, groupedFiles } = useMemo(() => {
-    const grouped: Record<string, typeof files> = {}
+  const files: DataFile[] = filesQuery.data || []
+  const stats = statsQuery.data
 
-    files.forEach(file => {
+  const categories = useMemo(() => {
+    const counts: Record<string, number> = {}
+    files.forEach((file) => {
       const category = extractCategory(file.name)
-      if (!grouped[category]) {
-        grouped[category] = []
-      }
-      grouped[category].push(file)
+      counts[category] = (counts[category] || 0) + 1
     })
-
-    // 按文件数量排序类别
-    const sortedCategories = Object.keys(grouped).sort((a, b) =>
-      grouped[b].length - grouped[a].length
-    )
-
-    return { categories: sortedCategories, groupedFiles: grouped }
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])
   }, [files])
 
-  // 当前显示的文件
-  const displayFiles = activeTab === 'all' ? files : (groupedFiles[activeTab] || [])
+  const displayFiles = useMemo(() => {
+    if (activeTab === 'all') return files
+    return files.filter((file) => extractCategory(file.name) === activeTab)
+  }, [files, activeTab])
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
+    <div className="flex h-full min-h-0 flex-col">
+      {/* 头部：标题 + 概览 + 刷新 */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           <h2 className="text-[15px] font-semibold tracking-tight text-cyber-text-primary">
             {t('explorer.title')}
           </h2>
           <Badge variant="default" className="font-mono">
-            {t('explorer.records', { count: files.length })}
+            {t('explorer.records', { count: stats?.total_files ?? files.length })}
           </Badge>
+          {stats && (
+            <span className="font-mono text-[11px] text-cyber-text-muted">
+              {formatFileSize(stats.total_size)}
+            </span>
+          )}
         </div>
         <Button
           variant="outline"
           size="sm"
-          onClick={() => refetch()}
-          disabled={isRefetching}
-          className="font-mono"
+          onClick={() => {
+            void filesQuery.refetch()
+            void statsQuery.refetch()
+          }}
+          disabled={filesQuery.isRefetching}
+          className="h-7 px-2 font-mono text-[11px]"
         >
-          <RefreshCw className={`w-4 h-4 ${isRefetching ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`mr-1 h-3 w-3 ${filesQuery.isRefetching ? 'animate-spin' : ''}`} />
           {t('explorer.rescan')}
         </Button>
       </div>
 
-      {/* Category Tabs */}
+      {/* 平台筛选 */}
+      <div className="mb-3 flex flex-wrap items-center gap-1">
+        {PLATFORM_FILTERS.map((value) => {
+          const label = value === 'all' ? '全部平台' : platformMeta(value).label
+          const count = value === 'all' ? undefined : stats?.by_platform?.[value]
+          return (
+            <button
+              key={value}
+              onClick={() => {
+                setPlatform(value)
+                setActiveTab('all')
+              }}
+              className={`rounded-md px-2 py-1 text-[11px] transition-colors ${
+                platform === value
+                  ? 'bg-cyber-neon-cyan/12 text-cyber-neon-cyan ring-1 ring-inset ring-cyber-neon-cyan/30'
+                  : 'text-cyber-text-muted hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary'
+              }`}
+            >
+              {label}
+              {count ? ` ${count}` : ''}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* 类别筛选 */}
       {files.length > 0 && categories.length > 1 && (
-        <div className="flex items-center gap-2 mb-4 flex-wrap">
+        <div className="mb-3 flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => setActiveTab('all')}
-            className={`px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
+            className={`rounded-md px-2.5 py-1 text-[11px] font-mono transition-colors ${
               activeTab === 'all'
-                ? 'bg-cyber-neon-cyan text-white font-semibold'
-                : 'bg-cyber-bg-tertiary text-cyber-text-secondary hover:text-cyber-text-primary border border-cyber-border-subtle hover:border-cyber-neon-cyan/30'
+                ? 'bg-cyber-bg-tertiary text-cyber-text-primary ring-1 ring-inset ring-cyber-border-default'
+                : 'text-cyber-text-muted hover:text-cyber-text-primary'
             }`}
           >
             {t('explorer.allCategories')} ({files.length})
           </button>
-          {categories.map(category => (
+          {categories.map(([category, count]) => (
             <button
               key={category}
               onClick={() => setActiveTab(category)}
-              className={`px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
+              className={`rounded-md px-2.5 py-1 text-[11px] font-mono transition-colors ${
                 activeTab === category
-                  ? 'bg-cyber-neon-cyan text-white font-semibold'
-                  : 'bg-cyber-bg-tertiary text-cyber-text-secondary hover:text-cyber-text-primary border border-cyber-border-subtle hover:border-cyber-neon-cyan/30'
+                  ? 'bg-cyber-bg-tertiary text-cyber-text-primary ring-1 ring-inset ring-cyber-border-default'
+                  : 'text-cyber-text-muted hover:text-cyber-text-primary'
               }`}
             >
-              {getCategoryLabel(category)} ({groupedFiles[category].length})
+              {CATEGORY_LABELS[category] || category.replace(/_/g, ' ')} ({count})
             </button>
           ))}
         </div>
       )}
 
-      {/* Content */}
-      {isLoading ? (
-        <div className="flex-1 flex items-center justify-center">
+      {/* 内容 */}
+      {filesQuery.isLoading ? (
+        <div className="flex flex-1 items-center justify-center">
           <div className="animate-pulse text-[13px] text-cyber-text-muted">
             {t('explorer.loading')}
           </div>
         </div>
       ) : files.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center text-center">
-          <div className="relative">
-            <FolderOpen className="w-16 h-16 text-cyber-neon-cyan/30 mb-4" />
-            <div className="absolute inset-0 blur-xl bg-cyber-neon-cyan/10" />
-          </div>
-          <h3 className="mb-2 text-[15px] font-semibold text-cyber-text-primary">
+        <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
+          <FolderOpen className="mb-3 h-12 w-12 text-cyber-text-muted/50" />
+          <h3 className="mb-1 text-[14px] font-semibold text-cyber-text-primary">
             {t('explorer.noData')}
           </h3>
-          <p className="max-w-md text-[13px] text-cyber-text-muted">
+          <p className="max-w-md text-[12px] leading-relaxed text-cyber-text-muted">
             {t('explorer.noDataHint')}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {displayFiles.map((file) => (
             <FileCard key={file.path} file={file} />
           ))}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Inbox, Layers } from 'lucide-react'
+import { Download, Inbox, Layers } from 'lucide-react'
 import { useTaskStore } from '@/store/taskStore'
+import { downloadUrl, tasksApi } from '@/lib/api'
 import { TaskCard } from './TaskCard'
 
 export function TaskMatrix() {
@@ -31,7 +32,18 @@ export function TaskMatrix() {
             {list.length}
           </span>
         </div>
-        <span className="text-[10px] text-cyber-text-muted">点击卡片切换右侧现场画面</span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] text-cyber-text-muted">点击卡片切换右侧现场画面</span>
+          {list.length > 0 && (
+            <button
+              onClick={() => void downloadUrl(tasksApi.exportAllUrl('csv'), '采集任务总览.csv')}
+              title="把当前所有任务的编号/关键词/状态/计数导出成一张 CSV 台账"
+              className="rounded-md p-1 text-cyber-text-muted transition-colors hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary"
+            >
+              <Download className="h-3 w-3" />
+            </button>
+          )}
+        </div>
       </header>
 
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">

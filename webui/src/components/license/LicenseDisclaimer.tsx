@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ShieldAlert } from 'lucide-react'
+import { ShieldAlert, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 const LICENSE_KEY = 'mediacrawler_license_accepted'
@@ -16,9 +16,11 @@ export function clearLicenseAccepted(): void {
 
 interface LicenseDisclaimerProps {
   onAccept: () => void
+  /** 从顶栏主动打开时允许关闭；首次进入（尚未同意）时不要传，避免绕过协议 */
+  onClose?: () => void
 }
 
-export function LicenseDisclaimer({ onAccept }: LicenseDisclaimerProps) {
+export function LicenseDisclaimer({ onAccept, onClose }: LicenseDisclaimerProps) {
   const { t } = useTranslation('license')
 
   const handleConfirm = () => {
@@ -66,8 +68,23 @@ export function LicenseDisclaimer({ onAccept }: LicenseDisclaimerProps) {
   const rules = ['line1', 'line2', 'line3', 'line4']
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 px-4 py-8 backdrop-blur-md">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('title')}
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 px-4 py-8 backdrop-blur-md"
+    >
       <div className="animate-slide-up relative w-full max-w-xl overflow-hidden rounded-3xl border border-cyber-border-subtle bg-cyber-bg-panel p-6 shadow-[var(--shadow-float)] md:p-7">
+        {onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            title="关闭"
+            className="absolute right-3 top-3 rounded-lg p-1.5 text-cyber-text-muted transition-colors hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        ) : null}
         {/* Header */}
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 ring-1 ring-inset ring-rose-500/20 dark:text-rose-400">

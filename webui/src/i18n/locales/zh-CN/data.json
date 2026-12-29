@@ -4,7 +4,7 @@
     "title": "数据浏览器"
   },
   "explorer": {
-    "title": "已采集数据",
+    "title": "数据目录",
     "records": "{{count}} 个文件",
     "rescan": "刷新",
     "loading": "正在扫描数据目录…",

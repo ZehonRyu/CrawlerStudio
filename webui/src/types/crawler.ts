@@ -36,6 +36,7 @@ export interface DataFile {
   modified_at: number
   record_count: number | null
   type: string
+  platform?: string | null
 }
 
 export interface Platform {

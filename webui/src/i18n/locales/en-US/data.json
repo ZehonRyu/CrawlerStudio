@@ -4,7 +4,7 @@
     "title": "Data explorer"
   },
   "explorer": {
-    "title": "Collected data",
+    "title": "Data directory",
     "records": "{{count}} files",
     "rescan": "Refresh",
     "loading": "Scanning data directory...",

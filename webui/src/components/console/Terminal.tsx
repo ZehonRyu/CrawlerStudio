@@ -35,11 +35,6 @@ export function Terminal() {
       {/* Terminal Header */}
       <div className="flex flex-shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#f87171]/70" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#fbbf24]/70" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#34d399]/70" />
-          </div>
           <span className="text-[13px] font-medium text-slate-200">
             {t('header.title')}
           </span>
@@ -92,6 +87,7 @@ export function Terminal() {
             size="sm"
             onClick={() => setIsCollapsed(!isCollapsed)}
             className={actionButtonClass}
+            title={isCollapsed ? '展开日志' : '收起日志'}
           >
             {isCollapsed ? (
               <ChevronDown className="h-4 w-4" />
@@ -165,7 +161,9 @@ export function Terminal() {
                 {status === 'running' ? t('footer.running') : t('footer.awaiting')}
               </span>
             </div>
-            <span className="font-mono text-slate-600">localhost:8080</span>
+            <span className="font-mono text-slate-600">
+              {typeof window !== 'undefined' ? window.location.host : ''}
+            </span>
           </div>
         </>
       )}

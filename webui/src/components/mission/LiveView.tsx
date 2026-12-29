@@ -3,7 +3,7 @@ import { Expand, MonitorPlay, QrCode, Square, Loader2 } from 'lucide-react'
 import { useTaskStore } from '@/store/taskStore'
 import { tasksApi } from '@/lib/api'
 import { formatElapsed, platformMeta, stateMeta } from '@/lib/mission'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { QRCodeDialog } from './QRCodeDialog'
 
 /** 现场画面：看"这个任务此刻在浏览器里做什么" */
@@ -119,13 +119,13 @@ export function LiveView() {
         </div>
       </header>
 
-      <div className="relative min-h-0 flex-1 bg-cyber-bg-secondary p-2">
+      <div className="relative min-h-0 flex-1 bg-cyber-bg-tertiary p-2">
         {frame ? (
           <>
             <img
               src={frame.src}
               alt="任务浏览器实时画面"
-              className="h-full w-full rounded-md object-contain ring-1 ring-black/15 dark:ring-white/15"
+              className="h-full w-full rounded-md object-contain ring-1 ring-black/10 dark:ring-white/10"
             />
             <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-white/90">
               <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
@@ -180,6 +180,7 @@ export function LiveView() {
 
       <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
         <DialogContent className="max-w-[92vw]">
+          <DialogTitle className="sr-only">现场画面（放大）</DialogTitle>
           <div className="overflow-hidden rounded-lg border border-cyber-border-subtle bg-cyber-bg-secondary">
             {frame && <img src={frame.src} alt="放大后的现场画面" className="max-h-[80vh] w-full object-contain" />}
           </div>

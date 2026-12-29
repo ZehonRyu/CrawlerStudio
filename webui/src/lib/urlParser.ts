@@ -9,6 +9,8 @@ export interface ParsedId {
 const platformPatterns: Record<string, {
   video: RegExp[]
   creator: RegExp[]
+  // 平台特有的“纯 ID”形态（例如抖音 sec_uid 本身就是一串 Base64 风格字符）
+  directCreator?: RegExp[]
 }> = {
   xhs: {
     video: [
@@ -28,6 +30,9 @@ const platformPatterns: Record<string, {
     ],
     creator: [
       /douyin\.com\/user\/([a-zA-Z0-9_-]+)/,
+    ],
+    directCreator: [
+      /^(MS4wLjABAAAA[\w-]{10,})$/,
     ],
   },
   bili: {
@@ -64,6 +69,22 @@ const platformPatterns: Record<string, {
 export function parseUrl(input: string, platform: string): ParsedId {
   const trimmed = input.trim()
 
+  const patterns = platformPatterns[platform]
+
+  // 平台特有的纯 ID 形态（如抖音 sec_uid）优先判定
+  if (patterns?.directCreator) {
+    for (const pattern of patterns.directCreator) {
+      if (pattern.test(trimmed)) {
+        return {
+          id: trimmed,
+          type: 'creator',
+          original: trimmed,
+          isValid: true,
+        }
+      }
+    }
+  }
+
   // If it's just an ID (no URL structure), return as unknown type
   if (!trimmed.includes('/') && !trimmed.includes('.')) {
     return {
@@ -74,7 +95,6 @@ export function parseUrl(input: string, platform: string): ParsedId {
     }
   }
 
-  const patterns = platformPatterns[platform]
   if (!patterns) {
     return {
       id: trimmed,

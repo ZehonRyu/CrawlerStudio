@@ -46,6 +46,7 @@ export interface DataFile {
   modified_at: number
   record_count: number | null
   type: string
+  platform?: string | null
 }
 
 export interface FilePreviewResponse {
@@ -85,15 +86,50 @@ export const tasksApi = {
     }),
   getGate: () => api.get<{ gate: number; running: number }>('/crawler/gate'),
   setGate: (gate: number) => api.post<{ gate: number }>('/crawler/gate', { gate }),
+  /** 单任务报告下载地址：md 给人看，json 给程序用 */
+  exportUrl: (id: string, format: 'md' | 'json' = 'md') =>
+    `/api/crawler/tasks/${encodeURIComponent(id)}/export?format=${format}`,
+  /** 所有任务的台账（csv 给 Excel，json 给程序） */
+  exportAllUrl: (format: 'csv' | 'json' = 'csv') =>
+    `/api/crawler/export/tasks?format=${format}`,
 }
 
 export const dataApi = {
   getFiles: (platform?: string, fileType?: string) =>
     api.get<{ files: DataFile[] }>('/data/files', { params: { platform, file_type: fileType } }),
   getFileContent: (path: string, limit = 100) =>
-    api.get<FilePreviewResponse>('/data/files/' + path, { params: { preview: true, limit } }),
+    api.get<FilePreviewResponse>('/data/files/' + encodePath(path), {
+      params: { preview: true, limit },
+    }),
   getStats: () => api.get('/data/stats'),
-  getDownloadUrl: (path: string) => `/api/data/download/${path}`,
+  getDownloadUrl: (path: string) => `/api/data/download/${encodePath(path)}`,
+}
+
+/** 逐段编码，避免文件名里的中文 / 空格 / # 破坏 URL */
+export function encodePath(path: string): string {
+  return path.split('/').map((seg) => encodeURIComponent(seg)).join('/')
+}
+
+/**
+ * 触发浏览器下载：优先 fetch 成 blob 再点 <a download>，
+ * 这样能带上文件名，也不会被弹窗拦截；取不到时退回直接开新标签。
+ */
+export async function downloadUrl(url: string, filename?: string): Promise<void> {
+  try {
+    const resp = await fetch(url)
+    if (!resp.ok) throw new Error(`${resp.status}`)
+    const blob = await resp.blob()
+    const objectUrl = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = objectUrl
+    a.download = filename || ''
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 4000)
+  } catch {
+    window.open(url, '_blank')
+  }
 }
 
 export const configApi = {
