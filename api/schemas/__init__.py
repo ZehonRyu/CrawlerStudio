@@ -6,8 +6,12 @@ from .crawler import (
     LoginTypeEnum,
     CrawlerTypeEnum,
     SaveDataOptionEnum,
+    TaskStateEnum,
     CrawlerStartRequest,
     CrawlerStatusResponse,
+    CrawlerEvent,
+    TaskSummary,
+    GateRequest,
     LogEntry,
 )
 
@@ -16,7 +20,11 @@ __all__ = [
     "LoginTypeEnum",
     "CrawlerTypeEnum",
     "SaveDataOptionEnum",
+    "TaskStateEnum",
     "CrawlerStartRequest",
     "CrawlerStatusResponse",
+    "CrawlerEvent",
+    "TaskSummary",
+    "GateRequest",
     "LogEntry",
 ]

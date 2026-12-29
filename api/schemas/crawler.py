@@ -71,6 +71,55 @@ class CrawlerStatusResponse(BaseModel):
     crawler_type: Optional[str] = None
     started_at: Optional[str] = None
     error_message: Optional[str] = None
+    running_tasks: int = 0
+
+
+class TaskStateEnum(str, Enum):
+    """Lifecycle of a single crawl task"""
+    QUEUED = "queued"
+    RUNNING = "running"
+    STOPPING = "stopping"
+    DONE = "done"
+    FAILED = "failed"
+    ABORTED = "aborted"
+
+
+class TaskSummary(BaseModel):
+    """What the UI needs to render one task card"""
+    id: str
+    platform: str
+    crawler_type: str
+    state: TaskStateEnum
+    keyword: str = ""
+    page: int = 0
+    items: int = 0
+    comments: int = 0
+    ok: int = 0
+    failed: int = 0
+    risk_hits: int = 0
+    progress: int = 0
+    started_at: Optional[float] = None
+    ended_at: Optional[float] = None
+    last_action: str = ""
+    error: Optional[str] = None
+    cdp_port: int = 0
+
+
+class CrawlerEvent(BaseModel):
+    """One structured event pushed over /ws/tasks"""
+    v: int = 1
+    type: str = "event"
+    task_id: str
+    seq: int
+    ts: float
+    kind: str
+    scope: str = ""
+    data: dict = Field(default_factory=dict)
+
+
+class GateRequest(BaseModel):
+    """Concurrency gate setting"""
+    gate: int = Field(default=2, ge=1, le=4)
 
 
 class LogEntry(BaseModel):

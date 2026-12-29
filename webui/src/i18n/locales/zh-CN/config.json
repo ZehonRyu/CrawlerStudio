@@ -42,7 +42,8 @@
       "default": "输入帖子 / 视频 ID 或 URL…"
     },
     "creatorIds": "创作者 ID",
-    "creatorIdsHint": "输入创作者的 ID / URL，每行一个或用逗号分隔",
+    "creatorIdsHint": "输入创作者主页链接或 sec_uid（形如 MS4wLjABAAAA…），每行一个或用逗号分隔",
+    "dyCreatorInvalid": "有 {{count}} 项没能识别：抖音请粘贴作者主页链接（https://www.douyin.com/user/…）或 sec_uid 本身，视频链接和 v.douyin.com 分享链接不算作者主页。",
     "creatorIdsPlaceholder": {
       "bili": "示例：\n123456789\nhttps://space.bilibili.com/123456789",
       "xhs": "示例：\nhttps://www.xiaohongshu.com/user/profile/xxx?xsec_token=xxx\n（必须包含 xsec_token 参数）",
@@ -56,7 +57,7 @@
     "cookies": "Cookies",
     "cookiesHint": "粘贴完整 Cookie 字符串（仅保存在本地）",
     "cookiesPlaceholder": "在此粘贴 Cookies…",
-    "qrcodeHint": "扫码登录：启动任务后浏览器窗口会显示二维码，用对应平台 App 扫码即可。登录态保存在本地浏览器配置中，下次可复用。",
+    "qrcodeHint": "扫码登录：启动任务后浏览器窗口会显示二维码，用对应平台 App 扫码即可。登录态保存在本地浏览器配置中，下次可复用。抖音已开启严格登录校验：未真正扫码（仅有匿名访客态）会被判定为未登录并强制弹出二维码。",
     "saveFormat": "保存格式",
     "saveFormatPlaceholder": "选择格式",
     "commentExtraction": "评论抓取",
@@ -64,7 +65,8 @@
     "downloadMedia": "下载媒体文件",
     "downloadMediaHint": "下载封面与视频（图文笔记下载图片），支持小红书 / 抖音 / 快手 / B站 / 微博",
     "headlessMode": "无头模式",
-    "headlessModeHint": "不显示浏览器窗口，在后台运行"
+    "headlessModeHint": "不显示浏览器窗口，在后台运行",
+    "politeSleepHint": "抓取节奏：每个请求间隔默认 2–6 秒随机（模拟真人）；命中风控会指数退避重试，连续命中则自动中止本轮并保留已抓数据。间隔可在 config/base_config.py 的 CRAWLER_MAX_SLEEP_SEC / CRAWLER_SLEEP_MAX_SEC 调整。"
   },
   "options": {
     "platforms": {
@@ -99,10 +101,27 @@
     "initiateScan": "开始采集",
     "initiating": "正在启动…",
     "terminate": "停止采集",
-    "stopping": "正在停止…"
+    "stopping": "正在停止…",
+    "startNewTask": "启动新任务",
+    "stopAll": "停止全部任务",
+    "parallelHint": "可以连着点「启动新任务」开多个任务，超出并发闸门会自动排队"
   },
   "warning": {
     "cookieSlider": "提示：小红书和抖音的平台风控对 Cookie 登录较敏感，必要时请改用扫码登录。",
     "xhsToken": "重要：小红书 URL 必须包含 xsec_token 参数，请从浏览器地址栏复制完整链接。"
+  },
+  "help": {
+    "dyCreator": {
+      "title": "不知道怎么拿抖音作者的 sec_uid？",
+      "subtitle": "3 步，约 30 秒；手机 App 里看不到，要用电脑浏览器",
+      "step1": "电脑浏览器打开 douyin.com，搜索作者昵称，点进他的主页。",
+      "step2": "看地址栏：https://www.douyin.com/user/ 后面那一长串（MS4wLjABAAAA 开头）就是 sec_uid。",
+      "step3": "整条链接或这一串直接粘到上面的输入框；多个作者换行分隔，一次一起抓。",
+      "note": "主页链接和 sec_uid 填哪个都行，程序会自动从链接里把 sec_uid 提取出来；短链接 v.douyin.com 不能当主页用。",
+      "exampleLabel": "可复制的示例",
+      "copy": "复制示例",
+      "copied": "已复制",
+      "fill": "填入示例试试"
+    }
   }
 }

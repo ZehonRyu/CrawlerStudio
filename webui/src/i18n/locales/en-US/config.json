@@ -42,7 +42,8 @@
       "default": "Enter post / video ID or URL..."
     },
     "creatorIds": "Creator IDs",
-    "creatorIdsHint": "Enter creator IDs / URLs, one per line or comma-separated",
+    "creatorIdsHint": "Enter creator profile URLs or sec_uid (e.g. MS4wLjABAAAA...), one per line or comma-separated",
+    "dyCreatorInvalid": "{{count}} item(s) could not be recognized: for Douyin paste the creator profile URL (https://www.douyin.com/user/...) or the sec_uid itself — video links and v.douyin.com share links are not profiles.",
     "creatorIdsPlaceholder": {
       "bili": "Examples:\n123456789\nhttps://space.bilibili.com/123456789",
       "xhs": "Examples:\nhttps://www.xiaohongshu.com/user/profile/xxx?xsec_token=xxx\n(must include xsec_token)",
@@ -56,7 +57,7 @@
     "cookies": "Cookies",
     "cookiesHint": "Paste the full cookie string (kept locally only)",
     "cookiesPlaceholder": "Paste cookies here...",
-    "qrcodeHint": "QR login: a browser window will show a QR code after launch — scan it with the platform's app. The session is saved in the local browser profile and reused next time.",
+    "qrcodeHint": "QR login: a browser window will show a QR code after launch — scan it with the platform's app. The session is saved in the local browser profile and reused next time. Douyin uses a strict login check: an anonymous visitor session counts as not logged in and will force the QR code.",
     "saveFormat": "Save format",
     "saveFormatPlaceholder": "Select format",
     "commentExtraction": "Fetch comments",
@@ -64,7 +65,8 @@
     "downloadMedia": "Download media",
     "downloadMediaHint": "Download covers and videos (images for image posts). Supports xhs / dy / ks / bili / wb",
     "headlessMode": "Headless mode",
-    "headlessModeHint": "Run the browser without a visible window"
+    "headlessModeHint": "Run the browser without a visible window",
+    "politeSleepHint": "Pacing: each request waits 2–6s at random (human-like) by default; risk-control hits back off exponentially and repeated hits stop the run while keeping fetched data. Tune in config/base_config.py via CRAWLER_MAX_SLEEP_SEC / CRAWLER_SLEEP_MAX_SEC."
   },
   "options": {
     "platforms": {
@@ -99,10 +101,27 @@
     "initiateScan": "Start crawl",
     "initiating": "Starting...",
     "terminate": "Stop crawl",
-    "stopping": "Stopping..."
+    "stopping": "Stopping...",
+    "startNewTask": "Start new task",
+    "stopAll": "Stop all tasks",
+    "parallelHint": "Click \"Start new task\" again to run several crawls at once; extra tasks queue automatically"
   },
   "warning": {
     "cookieSlider": "Note: Xiaohongshu and Douyin are sensitive to cookie-based sessions — prefer QR login if you hit a captcha.",
     "xhsToken": "Important: Xiaohongshu URLs must contain the xsec_token parameter. Copy the full URL from your browser."
+  },
+  "help": {
+    "dyCreator": {
+      "title": "Not sure how to get a Douyin sec_uid?",
+      "subtitle": "3 steps, ~30 seconds. Not visible in the mobile app — use a desktop browser",
+      "step1": "Open douyin.com in a desktop browser, search the creator's name and open their profile.",
+      "step2": "Look at the address bar: the long string after https://www.douyin.com/user/ (starting with MS4wLjABAAAA) is the sec_uid.",
+      "step3": "Paste the whole URL or that string into the field above; separate multiple creators with new lines.",
+      "note": "Either form works — the app extracts the sec_uid from profile URLs automatically. Short v.douyin.com links are not profiles.",
+      "exampleLabel": "Copyable example",
+      "copy": "Copy",
+      "copied": "Copied",
+      "fill": "Fill example"
+    }
   }
 }

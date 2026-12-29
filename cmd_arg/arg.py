@@ -325,6 +325,22 @@ async def parse_cmd(argv: Optional[Sequence[str]] = None):
                 rich_help_panel="Proxy Configuration",
             ),
         ] = config.STATIC_PROXY_URL,
+        cdp_port: Annotated[
+            Optional[int],
+            typer.Option(
+                "--cdp_port",
+                help="CDP debug port for this process (parallel tasks should use different ports, e.g. 9222/9223)",
+                rich_help_panel="Runtime Configuration",
+            ),
+        ] = None,
+        user_data_dir: Annotated[
+            Optional[str],
+            typer.Option(
+                "--user_data_dir",
+                help="Browser profile template for this process, %%s is replaced by platform, e.g. t-ab12_%%s_user_data_dir",
+                rich_help_panel="Runtime Configuration",
+            ),
+        ] = None,
     ) -> SimpleNamespace:
         """MediaCrawler 命令行入口"""
 
@@ -360,6 +376,12 @@ async def parse_cmd(argv: Optional[Sequence[str]] = None):
         config.IP_PROXY_POOL_COUNT = ip_proxy_pool_count
         config.IP_PROXY_PROVIDER_NAME = ip_proxy_provider_name
         config.STATIC_PROXY_URL = static_proxy_url
+
+        # 并行任务隔离：独立 CDP 端口 + 独立浏览器 profile，避免多开互抢同一个 Chrome
+        if cdp_port is not None:
+            config.CDP_DEBUG_PORT = cdp_port
+        if user_data_dir:
+            config.USER_DATA_DIR = user_data_dir
 
         # Set platform-specific ID lists for detail/creator mode
         if specified_id_list:

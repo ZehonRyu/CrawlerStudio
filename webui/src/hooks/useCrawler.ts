@@ -23,16 +23,16 @@ export function useCrawlerStatus() {
 export function useStartCrawler() {
   const queryClient = useQueryClient()
   const setStatus = useCrawlerStore((state) => state.setStatus)
-  const clearLogs = useCrawlerStore((state) => state.clearLogs)
 
   return useMutation({
     mutationFn: (config: CrawlerConfig) => crawlerApi.start(config),
     onMutate: () => {
-      clearLogs()
+      // 不再清空日志：多任务并行时，旧任务的日志仍有价值
       setStatus('running')
     },
-    onSuccess: () => {
-      toast.success('Crawler started successfully')
+    onSuccess: (response) => {
+      const taskId = (response?.data as { task_id?: string } | undefined)?.task_id
+      toast.success(taskId ? `已创建任务 ${taskId}` : '任务已创建，正在排队')
       queryClient.invalidateQueries({ queryKey: ['crawlerStatus'] })
     },
     onError: (error: Error) => {
@@ -51,12 +51,14 @@ export function useStopCrawler() {
     onMutate: () => {
       setStatus('stopping')
     },
-    onSuccess: () => {
-      toast.success('Crawler stopped')
+    onSuccess: (response) => {
+      const message = (response?.data as { message?: string } | undefined)?.message
+      toast.success(message || '已停止全部任务')
       setStatus('idle')
       queryClient.invalidateQueries({ queryKey: ['crawlerStatus'] })
     },
     onError: (error: Error) => {
+      setStatus('idle')
       toast.error(`Failed to stop crawler: ${error.message}`)
     },
   })

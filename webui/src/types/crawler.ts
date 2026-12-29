@@ -48,3 +48,71 @@ export interface ConfigOption {
   value: string
   label: string
 }
+
+/* ---------------- 多任务（任务指挥舱） ---------------- */
+
+export type TaskState =
+  | 'queued'
+  | 'running'
+  | 'stopping'
+  | 'done'
+  | 'failed'
+  | 'aborted'
+
+export interface TaskSummary {
+  id: string
+  platform: string
+  crawler_type: string
+  state: TaskState
+  keyword: string
+  page: number
+  items: number
+  comments: number
+  ok: number
+  failed: number
+  risk_hits: number
+  progress: number
+  started_at: number | null
+  ended_at: number | null
+  last_action: string
+  error: string | null
+  cdp_port: number
+  samples?: number
+}
+
+export type EventKind =
+  | 'state'
+  | 'item'
+  | 'comment'
+  | 'progress'
+  | 'risk'
+  | 'error'
+  | 'login'
+  | 'frame'
+  | 'log'
+
+export interface CrawlerEvent {
+  v?: number
+  type: 'event'
+  task_id: string
+  seq: number
+  ts: number
+  kind: EventKind
+  scope: string
+  // 各 kind 的 data 字段不同，前端按 kind 取用
+  data: Record<string, unknown>
+}
+
+export interface FramePayload {
+  jpeg: string
+  w: number
+  h: number
+  ts: number
+  bytes?: number
+}
+
+export interface TaskSnapshot {
+  type: 'snapshot'
+  tasks: TaskSummary[]
+  gate: number
+}

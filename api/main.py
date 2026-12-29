@@ -12,7 +12,7 @@ import sys
 import subprocess
 from pathlib import Path
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -63,6 +63,15 @@ async def serve_frontend():
         "docs": "/docs",
         "note": "WebUI not found, please build it first: cd webui && npm run build"
     }
+
+
+@app.get("/favicon.svg")
+async def serve_favicon():
+    """Serve the tab icon referenced by index.html (StaticFiles only mounts /assets, /logos, /static)"""
+    icon_path = os.path.join(WEBUI_DIR, "favicon.svg")
+    if os.path.exists(icon_path):
+        return FileResponse(icon_path)
+    raise HTTPException(status_code=404, detail="Not Found")
 
 
 @app.get("/api/health")

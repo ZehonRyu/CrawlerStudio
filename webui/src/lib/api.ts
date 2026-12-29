@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type { CrawlerEvent, TaskSummary } from '@/types/crawler'
 
 const api = axios.create({
   baseURL: '/api',
@@ -70,6 +71,20 @@ export const crawlerApi = {
   stop: () => api.post('/crawler/stop'),
   getStatus: () => api.get<CrawlerStatus>('/crawler/status'),
   getLogs: (limit = 100) => api.get<{ logs: LogEntry[] }>('/crawler/logs', { params: { limit } }),
+}
+
+/** 多任务接口：一个任务 = 一个独立进程 + 一条事件流 + 一路现场画面 */
+export const tasksApi = {
+  create: (config: CrawlerConfig) => api.post<TaskSummary>('/crawler/tasks', config),
+  list: () => api.get<TaskSummary[]>('/crawler/tasks'),
+  get: (id: string) => api.get<TaskSummary>(`/crawler/tasks/${id}`),
+  stop: (id: string) => api.post(`/crawler/tasks/${id}/stop`),
+  events: (id: string, after = 0, limit = 400) =>
+    api.get<{ events: CrawlerEvent[] }>(`/crawler/tasks/${id}/events`, {
+      params: { after, limit },
+    }),
+  getGate: () => api.get<{ gate: number; running: number }>('/crawler/gate'),
+  setGate: (gate: number) => api.post<{ gate: number }>('/crawler/gate', { gate }),
 }
 
 export const dataApi = {

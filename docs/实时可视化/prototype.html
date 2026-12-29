@@ -1,0 +1,603 @@
+﻿<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crawler Studio · 任务指挥舱</title>
+<style>
+  /* ============ 主题令牌 ============ */
+  html[data-theme="light"]{
+    --bg:#f4f5f7; --panel:#ffffff; --panel-2:#fafbfc; --panel-3:#f0f2f5;
+    --line:#e3e6ea; --line-2:#cbd2da;
+    --text:#141a21; --text-2:#5b6673; --text-3:#8b95a1;
+    --accent:#2563eb; --accent-soft:#eaf1ff;
+    --ok:#128a4d; --ok-soft:#e9f7ef;
+    --warn:#a86400; --warn-soft:#fdf4e5;
+    --bad:#c8302f; --bad-soft:#fdecec;
+    --xhs:#d9233c; --dy:#0d9488; --ks:#e04a00; --bili:#0b86b8;
+    --wb:#c46a00; --tieba:#3f6fbe; --zhihu:#1657d8;
+    --frame:#eef1f4; --frame-deep:#dfe4ea;
+  }
+  html[data-theme="dark"]{
+    --bg:#0d1117; --panel:#141a22; --panel-2:#111720; --panel-3:#1a222c;
+    --line:#232b36; --line-2:#35424f;
+    --text:#e6edf3; --text-2:#9aa7b6; --text-3:#6c7a89;
+    --accent:#4d8dff; --accent-soft:#17243a;
+    --ok:#3fb950; --ok-soft:#12251a;
+    --warn:#d29922; --warn-soft:#241d10;
+    --bad:#f85149; --bad-soft:#2a1516;
+    --xhs:#ff4d64; --dy:#2dd4bf; --ks:#ff6a33; --bili:#38bdf8;
+    --wb:#f59e0b; --tieba:#6b9bf0; --zhihu:#5b8cff;
+    --frame:#0b1017; --frame-deep:#070b11;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+    font-size:13px; overflow:hidden;
+    transition:background .18s,color .18s;
+  }
+  .num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums}
+
+  /* ============ 顶栏 ============ */
+  .topbar{
+    height:54px; display:flex; align-items:center; gap:22px; padding:0 16px;
+    border-bottom:1px solid var(--line); background:var(--panel);
+  }
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand svg{width:20px;height:20px}
+  .brand b{font-size:13.5px;letter-spacing:.02em}
+  .brand span{font-size:11px;color:var(--text-3);margin-left:2px}
+
+  .stats{display:flex;align-items:center;gap:0;flex:1}
+  .stat{display:flex;align-items:baseline;gap:6px;padding:0 16px;border-left:1px solid var(--line)}
+  .stat:first-child{border-left:0;padding-left:0}
+  .stat b{font-size:15px;font-weight:600}
+  .stat span{font-size:11px;color:var(--text-3)}
+  .stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)} .stat.warn b{color:var(--warn)}
+
+  .top-right{display:flex;align-items:center;gap:14px}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--panel);color:var(--text-2);border-radius:7px;
+    padding:5px 13px;font-size:11.5px;cursor:pointer;font-family:inherit;
+  }
+  .theme-btn:hover{border-color:var(--line-2);color:var(--text)}
+  .conn{font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:6px}
+  .conn i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+  .clock{font-size:12px;color:var(--text-2)}
+
+  /* ============ 三栏 ============ */
+  .console{height:calc(100vh - 54px);display:grid;grid-template-columns:264px minmax(0,1fr) 336px}
+  .col{padding:12px;display:flex;flex-direction:column;gap:12px;overflow:hidden;min-height:0}
+  .col.left{border-right:1px solid var(--line)}
+  .col.right{border-left:1px solid var(--line)}
+
+  .panel{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:12px}
+  .p-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .p-title h3{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--text-2)}
+  .p-title span{font-size:10.5px;color:var(--text-3)}
+
+  /* 发射台 */
+  .plats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .plat{
+    display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--text-2);font-size:12px;
+  }
+  .plat i{width:6px;height:6px;border-radius:50%;background:var(--c);flex:none}
+  .plat:hover{border-color:var(--line-2)}
+  .plat.on{border-color:var(--accent);color:var(--text);background:var(--accent-soft)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-top:10px}
+  .seg b{flex:1;text-align:center;padding:6px 0;font-size:12px;font-weight:400;color:var(--text-2);cursor:pointer}
+  .seg b+b{border-left:1px solid var(--line)}
+  .seg b.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .field{margin-top:12px}
+  .field label{display:block;font-size:10.5px;color:var(--text-3);margin-bottom:5px}
+  .field .input{
+    border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--panel-2);
+    color:var(--text);font-size:12px;
+  }
+  .gate{margin-top:12px}
+  .gate .row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text-2);margin-bottom:7px}
+  .gate .row b{color:var(--text);font-size:13px}
+  .gate-btns{display:flex;gap:4px}
+  .gate-btns button{
+    flex:1;border:1px solid var(--line);background:var(--panel-2);color:var(--text-2);border-radius:5px;
+    padding:5px 0;font-size:11.5px;cursor:pointer;font-family:inherit;
+  }
+  .gate-btns button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  .hint{margin-top:7px;font-size:10.5px;line-height:1.6;color:var(--text-3)}
+  .btn{
+    margin-top:12px;width:100%;padding:9px;border:0;border-radius:7px;cursor:pointer;
+    font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#fff;background:var(--accent);
+    font-family:inherit;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:var(--panel-2);color:var(--text-2);border:1px solid var(--line);font-weight:400}
+
+  .res{display:flex;flex-direction:column;gap:8px}
+  .res .r{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-3)}
+  .res .r span{width:44px;flex:none}
+  .res .bar{flex:1;height:4px;border-radius:2px;background:var(--panel-3);overflow:hidden}
+  .res .bar i{display:block;height:100%;background:var(--accent)}
+  .res .r b{width:36px;text-align:right;color:var(--text-2);font-size:11px}
+
+  /* 任务矩阵 */
+  .matrix-head{display:flex;align-items:center;justify-content:space-between}
+  .matrix-head h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--text-2)}
+  .matrix-head span{font-size:10.5px;color:var(--text-3)}
+  .matrix{
+    flex:1;min-height:0;overflow:auto;display:grid;gap:10px;
+    grid-template-columns:repeat(auto-fill,minmax(326px,1fr));align-content:start;padding-right:2px;
+  }
+  .matrix::-webkit-scrollbar,.feed::-webkit-scrollbar{width:6px}
+  .matrix::-webkit-scrollbar-thumb,.feed::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+
+  .task{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:10px 12px 9px;position:relative}
+  .task:hover{border-color:var(--line-2)}
+  .task .edge{position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--c)}
+  .t-head{display:flex;align-items:center;gap:7px}
+  .badge{
+    display:flex;align-items:center;gap:5px;padding:2px 7px;border-radius:5px;font-size:11px;
+    color:var(--c);border:1px solid color-mix(in srgb,var(--c) 34%,var(--line));background:color-mix(in srgb,var(--c) 8%,transparent);
+  }
+  .badge i{width:5px;height:5px;border-radius:50%;background:var(--c)}
+  .tid{font-size:10.5px;color:var(--text-3)}
+  .st{margin-left:auto;font-size:11px;display:flex;align-items:center;gap:5px;color:var(--text-3)}
+  .st i{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .st.run{color:var(--accent)} .st.done{color:var(--ok)}
+  .st.risk{color:var(--warn)} .st.fail{color:var(--bad)} .st.queue{color:var(--text-3)}
+
+  .t-main{display:flex;align-items:center;gap:12px;margin-top:9px}
+  .ring{width:48px;height:48px;flex:none;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .bgc{stroke:var(--panel-3)}
+  .ring .fgc{stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+  .ring b{position:absolute;inset:0;display:grid;place-content:center;font-size:12px;font-weight:600}
+  .kv{flex:1;min-width:0}
+  .kw{font-size:12.5px;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kw em{font-style:normal;font-size:10.5px;color:var(--text-3);margin-right:5px}
+  .mini{display:flex;gap:14px;font-size:11px;color:var(--text-3)}
+  .mini b{color:var(--text-2);font-weight:600}
+  .bar3{display:flex;height:3px;gap:2px;margin-top:7px}
+  .bar3 i{height:100%;border-radius:2px;display:block}
+  .bar3 .a{background:var(--ok)} .bar3 .b{background:var(--accent)} .bar3 .c{background:var(--bad)}
+
+  .frame{
+    margin-top:9px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--frame);
+  }
+  .frame .fbar{
+    display:flex;align-items:center;gap:6px;padding:4px 7px;border-bottom:1px solid var(--line);
+    background:var(--panel-3);
+  }
+  .frame .fbar u{width:5px;height:5px;border-radius:50%;background:var(--line-2);text-decoration:none}
+  .frame .url{
+    font-size:9.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-family:ui-monospace,Consolas,monospace;
+  }
+  .frame .viewport{
+    height:56px;position:relative;background:var(--frame-deep);padding:6px;
+  }
+  .frame .pg{display:flex;flex-direction:column;gap:5px}
+  .frame .prow{display:flex;align-items:center;gap:5px}
+  .frame .pthumb{width:13px;height:13px;border-radius:2px;background:var(--text-3);opacity:.28;flex:none}
+  .frame .pline{height:3px;border-radius:2px;background:var(--text-3);opacity:.26}
+  .frame .prow:nth-child(2) .pthumb{opacity:.95;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
+  .frame .prow:nth-child(2) .pline:first-of-type{background:color-mix(in srgb,var(--c) 45%,var(--line-2));opacity:.9}
+  .frame .fps{position:absolute;right:6px;bottom:3px;font-size:9px;color:var(--text-3)}
+  .frame .live{position:absolute;left:7px;top:5px;font-size:9.5px;color:var(--bad);display:flex;align-items:center;gap:4px}
+  .frame .live i{width:4px;height:4px;border-radius:50%;background:var(--bad)}
+  .task[data-state="done"] .frame .live,.task[data-state="queue"] .frame .live,
+  .task[data-state="done"] .frame .fps,.task[data-state="queue"] .frame .fps{display:none}
+
+  .t-foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10.5px;color:var(--text-3)}
+  .t-foot .last{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-2)}
+  .t-foot .rate{color:var(--text-3)}
+
+  /* 事件瀑布 */
+  .feed{flex:1;min-height:0;display:flex;flex-direction:column}
+  .feed-list{flex:1;min-height:0;overflow:auto}
+  .ev{display:grid;grid-template-columns:48px 6px 1fr;gap:8px;padding:5px 4px;border-radius:5px;align-items:start}
+  .ev:hover{background:var(--panel-2)}
+  .ev .tm{font-size:10px;color:var(--text-3);padding-top:1px}
+  .ev .k{width:6px;height:6px;border-radius:50%;margin-top:4px;background:var(--text-3)}
+  .ev .tx{font-size:11.5px;line-height:1.5;color:var(--text-2);word-break:break-word}
+  .ev.ok .k{background:var(--ok)} .ev.ok .tx{color:var(--text-2)}
+  .ev.warn .k{background:var(--warn)} .ev.warn .tx{color:var(--warn)}
+  .ev.err .k{background:var(--bad)} .ev.err .tx{color:var(--bad)}
+  .ev.risk .k{background:var(--bad)} .ev.risk .tx{color:var(--bad);font-weight:600}
+  .ev.login .k{background:var(--accent)} .ev.login .tx{color:var(--accent)}
+
+  /* 异常列表 */
+  .issue{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:11.5px}
+  .issue:last-child{border-bottom:0}
+  .issue i{width:6px;height:6px;border-radius:50%;margin-top:4px;flex:none;background:var(--bad)}
+  .issue.w i{background:var(--warn)}
+  .issue .t{flex:1;color:var(--text-2);line-height:1.5}
+  .issue .tm{font-size:10px;color:var(--text-3)}
+
+  .spark{width:100%;height:44px;display:block}
+  .spark-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);margin-top:6px}
+  .spark-meta b{color:var(--text-2);font-weight:600}
+
+  /* 二维码弹层 */
+  .modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(0,0,0,.42)}
+  .modal.on{display:grid}
+  .qr{
+    width:432px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:18px;
+  }
+  .qr-head{display:flex;align-items:center;gap:8px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+  .qr-head h4{margin:0;font-size:13px;font-weight:600}
+  .qr-head span{margin-left:auto;font-size:10.5px;color:var(--text-3)}
+  .qr-body{display:flex;gap:16px;margin-top:14px}
+  .qr-box{width:160px;height:160px;flex:none;border:1px solid var(--line);border-radius:6px;padding:8px;background:#fff}
+  .qr-box canvas{display:block;width:142px;height:142px}
+  .qr-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+  .qr-time{font-size:22px;font-weight:600}
+  .qr-time s{font-size:10.5px;color:var(--text-3);text-decoration:none;margin-left:6px;font-weight:400}
+  .qr-note{font-size:11.5px;line-height:1.7;color:var(--text-2)}
+  .qr-note b{color:var(--text)}
+  .qr-foot{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .qr-foot .w{font-size:11px;color:var(--warn)}
+  .qr-foot .btn{width:auto;margin:0 0 0 auto;padding:7px 14px;font-size:11.5px;font-weight:400}
+
+  .tag-demo{position:fixed;right:12px;bottom:10px;font-size:10px;color:var(--text-3);letter-spacing:.06em}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 20 20" fill="none">
+      <rect x="1" y="1" width="8" height="8" rx="1.6" fill="var(--accent)"/>
+      <rect x="11" y="1" width="8" height="8" rx="1.6" fill="var(--accent)" opacity=".45"/>
+      <rect x="1" y="11" width="8" height="8" rx="1.6" fill="var(--accent)" opacity=".45"/>
+      <rect x="11" y="11" width="8" height="8" rx="1.6" fill="var(--accent)" opacity=".18"/>
+    </svg>
+    <b>Crawler Studio</b><span>任务指挥舱</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b class="num" id="sRun">2</b><span>运行</span></div>
+    <div class="stat"><b class="num" id="sQueue">1</b><span>排队</span></div>
+    <div class="stat ok"><b class="num" id="sItems">1,287</b><span>已采集</span></div>
+    <div class="stat bad"><b class="num" id="sFail">6</b><span>失败</span></div>
+    <div class="stat warn"><b class="num" id="sRisk">2</b><span>风控</span></div>
+  </div>
+
+  <div class="top-right">
+    <button class="theme-btn" id="themeBtn" title="切换日间/夜间">夜间</button>
+    <div class="conn"><i></i>WS 12ms</div>
+    <div class="clock num" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div class="console">
+  <!-- 左：发射台 -->
+  <aside class="col left">
+    <section class="panel">
+      <div class="p-title"><h3>新建任务</h3><span>LAUNCH</span></div>
+      <div class="plats" id="plats">
+        <div class="plat on" style="--c:var(--xhs)"><i></i>小红书</div>
+        <div class="plat" style="--c:var(--dy)"><i></i>抖音</div>
+        <div class="plat" style="--c:var(--ks)"><i></i>快手</div>
+        <div class="plat" style="--c:var(--bili)"><i></i>B站</div>
+        <div class="plat" style="--c:var(--wb)"><i></i>微博</div>
+        <div class="plat" style="--c:var(--tieba)"><i></i>贴吧</div>
+        <div class="plat" style="--c:var(--zhihu)"><i></i>知乎</div>
+        <div class="plat" style="--c:var(--text-3)"><i></i>指定 ID</div>
+      </div>
+      <div class="seg" id="modeSeg"><b class="on">搜索</b><b>详情</b><b>创作者</b></div>
+      <div class="field">
+        <label>关键词</label>
+        <div class="input">编程副业, 副业项目, 独立开发</div>
+      </div>
+      <div class="gate">
+        <div class="row"><span>并发上限</span><b class="num" id="gateVal">2</b></div>
+        <div class="gate-btns" id="gateBtns">
+          <button data-g="1">1</button><button data-g="2" class="on">2</button>
+          <button data-g="3">3</button><button data-g="4">4</button>
+        </div>
+        <div class="hint">每任务独立进程与独立浏览器（CDP 端口 9222+n）。同 IP 并发越高越易触发验证码。</div>
+      </div>
+      <button class="btn" id="btnStart">启动任务</button>
+    </section>
+
+    <section class="panel">
+      <div class="p-title"><h3>本机资源</h3><span>HOST</span></div>
+      <div class="res">
+        <div class="r"><span>浏览器</span><div class="bar"><i style="width:50%"></i></div><b>2/4</b></div>
+        <div class="r"><span>CPU</span><div class="bar"><i style="width:38%"></i></div><b>38%</b></div>
+        <div class="r"><span>内存</span><div class="bar"><i style="width:61%"></i></div><b>9.8G</b></div>
+        <div class="r"><span>磁盘</span><div class="bar"><i style="width:24%"></i></div><b>62%</b></div>
+      </div>
+    </section>
+
+    <section class="panel" style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="p-title"><h3>吞吐</h3><span>近 60 秒</span></div>
+      <canvas class="spark" id="spark" width="600" height="110"></canvas>
+      <div class="spark-meta"><span>均值 <b class="num">1.6/s</b></span><span>峰值 <b class="num">2.4/s</b></span></div>
+    </section>
+  </aside>
+
+  <!-- 中：任务矩阵 -->
+  <section class="col" style="gap:9px">
+    <div class="matrix-head">
+      <h2>任务矩阵</h2>
+      <span>点卡片查看现场画面 · 支持单独停止</span>
+    </div>
+    <div class="matrix" id="matrix"></div>
+  </section>
+
+  <!-- 右：事件 + 异常 -->
+  <aside class="col right">
+    <section class="panel feed">
+      <div class="p-title"><h3>事件流</h3><span id="evCount">0 条</span></div>
+      <div class="feed-list" id="feed"></div>
+    </section>
+    <section class="panel">
+      <div class="p-title"><h3>异常与风控</h3><span>3 条</span></div>
+      <div class="issue"><i></i><div class="t">微博 t-b215 · 432 连续 3 次，本轮中止（已存 91 条）</div><span class="tm">10:35</span></div>
+      <div class="issue w"><i></i><div class="t">抖音 t-91c4 · comment/list 403，退避重试 1/3</div><span class="tm">10:34</span></div>
+      <div class="issue w"><i></i><div class="t">小红书 t-7f2a · 未登录，仅取到公开字段</div><span class="tm">10:31</span></div>
+    </section>
+  </aside>
+</div>
+
+<div class="tag-demo">原型 · 模拟数据</div>
+
+<div class="modal" id="qrModal">
+  <div class="qr">
+    <div class="qr-head">
+      <span class="badge" style="--c:var(--xhs)"><i></i>小红书</span>
+      <h4>扫码登录</h4><span>LOGIN REQUIRED</span>
+    </div>
+    <div class="qr-body">
+      <div class="qr-box"><canvas id="qrCanvas" width="142" height="142"></canvas></div>
+      <div class="qr-side">
+        <div class="qr-time num"><span id="qrTime">02:00</span><s>剩余有效</s></div>
+        <div class="qr-note">用 <b>小红书 App</b> 扫码，登录成功后任务自动继续。<br>二维码取自该任务浏览器当前视口。</div>
+        <div class="hint" style="margin-top:2px">截图周期 2 fps · 过期自动失效<br>识别不出可点右下角刷新</div>
+      </div>
+    </div>
+    <div class="qr-foot">
+      <span class="w" id="qrState">等待扫码…</span>
+      <button class="btn ghost" id="qrRefresh" style="width:auto;margin-left:auto;padding:7px 12px">刷新</button>
+      <button class="btn" id="qrClose" style="width:auto;margin:0;padding:7px 14px">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const P = {
+  xhs:{name:'小红书',c:'var(--xhs)',api:'edith.xiaohongshu.com/api/sns/web/v1/feed'},
+  dy:{name:'抖音',c:'var(--dy)',api:'www.douyin.com/aweme/v1/web/aweme/detail/'},
+  bili:{name:'B站',c:'var(--bili)',api:'api.bilibili.com/x/player/wbi/playurl'},
+  wb:{name:'微博',c:'var(--wb)',api:'m.weibo.cn/api/container/getIndex'},
+  zhihu:{name:'知乎',c:'var(--zhihu)',api:'www.zhihu.com/api/v4/search_v3'}
+};
+
+const tasks = [
+  {id:'t-7f2a', plat:'xhs', state:'run', progress:62, kw:'编程副业', page:3, pages:8,
+   items:128, comments:412, ok:88, com:10, bad:2, rate:1.6, last:'笔记 65f3c8a2 入库 · 赞 1.2k'},
+  {id:'t-91c4', plat:'dy', state:'run', progress:31, kw:'副业项目', page:2, pages:6,
+   items:76, comments:210, ok:82, com:14, bad:4, rate:1.2, last:'comment/list cursor=40 → 20 条'},
+  {id:'t-3d80', plat:'bili', state:'done', progress:100, kw:'程序员副业', page:5, pages:5,
+   items:203, comments:980, ok:96, com:4, bad:0, rate:0, last:'结束 · Excel 已写入'},
+  {id:'t-b215', plat:'wb', state:'risk', progress:44, kw:'独立开发', page:4, pages:9,
+   items:91, comments:0, ok:70, com:6, bad:24, rate:0, last:'432 · 刷新会话后中止本轮'},
+  {id:'t-0c6e', plat:'zhihu', state:'queue', progress:0, kw:'副业变现', page:0, pages:0,
+   items:0, comments:0, ok:0, com:0, bad:0, rate:0, last:'等待并发名额'}
+];
+const STATE = {run:'运行中', done:'已完成', risk:'风控中止', failed:'失败', queue:'排队中'};
+const R = 20, C = 2*Math.PI*R;
+
+function card(t){
+  const p = P[t.plat];
+  const off = C*(1 - t.progress/100);
+  const pageTxt = t.pages ? `${t.page}/${t.pages} 页` : '—';
+  const fps = t.state === 'run' ? '<span class="live"><i></i>LIVE</span><span class="fps">2 fps · 812×610</span>' : '';
+  return `
+  <article class="task" data-state="${t.state}" style="--c:${p.c}">
+    <span class="edge"></span>
+    <div class="t-head">
+      <span class="badge"><i></i>${p.name}</span>
+      <span class="tid num">${t.id}</span>
+      <span class="st ${t.state}"><i></i>${STATE[t.state]}</span>
+    </div>
+    <div class="t-main">
+      <div class="ring">
+        <svg width="48" height="48" viewBox="0 0 48 48">
+          <circle class="bgc" cx="24" cy="24" r="${R}" fill="none" stroke-width="3"/>
+          <circle class="fgc" cx="24" cy="24" r="${R}" fill="none" stroke-width="3"
+                  stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+        </svg>
+        <b class="num">${t.progress}%</b>
+      </div>
+      <div class="kv">
+        <div class="kw"><em>关键词</em>${t.kw}</div>
+        <div class="mini">
+          <span>内容 <b class="num">${t.items}</b></span>
+          <span>评论 <b class="num">${t.comments}</b></span>
+          <span>失败 <b class="num">${t.bad}</b></span>
+          <span>${pageTxt}</span>
+        </div>
+        <div class="bar3"><i class="a" style="width:${t.ok}%"></i><i class="b" style="width:${t.com}%"></i><i class="c" style="width:${t.bad}%"></i></div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="fbar"><u></u><u></u><u></u><span class="url">${p.api}</span></div>
+      <div class="viewport">
+        <div class="pg">
+          <div class="prow"><span class="pthumb"></span><span class="pline" style="width:62%"></span></div>
+          <div class="prow"><span class="pthumb"></span><span class="pline" style="width:48%"></span></div>
+          <div class="prow"><span class="pthumb"></span><span class="pline" style="width:70%"></span></div>
+        </div>
+        ${fps}
+      </div>
+    </div>
+    <div class="t-foot"><span class="last">${t.last}</span><span class="rate num">${t.rate? t.rate.toFixed(1)+'/s':'—'}</span></div>
+  </article>`;
+}
+function render(){ document.getElementById('matrix').innerHTML = tasks.map(card).join(''); }
+render();
+
+/* 事件流 */
+const feed = document.getElementById('feed');
+let evn = 0;
+const EV = [
+  ['ok','xhs','GET /search/notes → 200 · 20 条 · 412ms'],
+  ['ok','xhs','笔记 65f3c8a2 入库 · 图 9 张 · 赞 1.2k'],
+  ['info','xhs','polite_sleep 2.0s → 下一页'],
+  ['warn','xhs','detail 无结构化数据，回退 HTML 解析'],
+  ['ok','dy','POST /aweme/detail · a_bogus 已签 · 200'],
+  ['err','dy','comment/list 403 → 退避 4s 重试 1/3'],
+  ['risk','dy','命中风控标记「访问频繁」hits 1/3'],
+  ['ok','bili','WBI 取 img_key/sub_key → w_rid 完成'],
+  ['ok','bili','DASH 合流完成 · 1080P · 42.7MB'],
+  ['warn','bili','未登录 → 清晰度限制 480P'],
+  ['err','wb','ok=0「这里还没有内容」跳过 container'],
+  ['risk','wb','连续 3 次 432 → 本轮中止，已存 91 条'],
+  ['login','xhs','二维码已推送到前端，等待扫码'],
+  ['info','zhihu','搜索页预热 5s · cookie 同步完成'],
+  ['ok','zhihu','paging.next → offset 解析成功']
+];
+const recent = [];
+function push(kind, txt){
+  if(recent.includes(txt)) return;
+  recent.push(txt); if(recent.length > 4) recent.shift();
+  evn++;
+  const d = new Date();
+  const tm = [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+  const row = document.createElement('div');
+  row.className = 'ev ' + kind; row.dataset.t = txt;
+  row.innerHTML = `<span class="tm num">${tm}</span><span class="k"></span><span class="tx">${txt}</span>`;
+  feed.prepend(row);
+  while(feed.children.length > 60) feed.lastChild.remove();
+  document.getElementById('evCount').textContent = evn + ' 条';
+}
+for(let i=0;i<10;i++){ const e = EV[Math.floor(Math.random()*EV.length)]; push(e[0], `[${P[e[1]].name}] ${e[2]}`); }
+
+/* 统计 + 时钟 */
+let items = 1287, fail = 6, risk = 2;
+setInterval(()=>{
+  const d = new Date();
+  document.getElementById('clock').textContent = [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+},1000);
+setInterval(()=>{
+  const e = EV[Math.floor(Math.random()*EV.length)];
+  push(e[0], `[${P[e[1]].name}] ${e[2]}`);
+  items += Math.random()<.55 ? 1 : 2;
+  if(Math.random()<.1) fail++;
+  document.getElementById('sItems').textContent = items.toLocaleString();
+  document.getElementById('sFail').textContent = fail;
+},1500);
+
+/* 进度推进 */
+setInterval(()=>{
+  const cards = document.querySelectorAll('.task');
+  tasks.forEach((t,i)=>{
+    if(t.state==='run'){
+      t.progress = Math.min(99, t.progress + Math.random()*1.5);
+      if(Math.random()<.4) t.items++;
+      if(Math.random()<.25) t.comments += Math.floor(Math.random()*8);
+      if(t.progress>25 && Math.random()<.12) t.page = Math.min(t.pages, t.page+1);
+      t.rate = 1 + Math.random()*.9;
+    }
+    const c = cards[i]; if(!c) return;
+    c.querySelector('.ring b').textContent = Math.round(t.progress)+'%';
+    c.querySelector('.fgc').setAttribute('stroke-dashoffset', (C*(1-t.progress/100)).toFixed(1));
+    const nums = c.querySelectorAll('.mini b');
+    nums[0].textContent = t.items; nums[1].textContent = t.comments; nums[2].textContent = t.bad;
+    c.querySelector('.mini span:last-child').textContent = t.pages ? `${t.page}/${t.pages} 页` : '—';
+    c.querySelector('.rate').textContent = t.rate ? t.rate.toFixed(1)+'/s' : '—';
+  });
+}, 900);
+
+/* 吞吐曲线 */
+const spark = document.getElementById('spark'), sctx = spark.getContext('2d');
+let series = Array.from({length:60},()=> 8 + Math.random()*22);
+function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function draw(){
+  const w=spark.width, h=spark.height, pad=5;
+  const accent = cssv('--accent'), grid = cssv('--line');
+  sctx.clearRect(0,0,w,h);
+  const max = Math.max(...series, 30);
+  const X = i => pad + i*(w-pad*2)/(series.length-1);
+  const Y = v => h-pad - (v/max)*(h-pad*2);
+  sctx.strokeStyle = grid; sctx.lineWidth = 1;
+  for(let i=0;i<=2;i++){ const y = pad + i*(h-pad*2)/2; sctx.beginPath(); sctx.moveTo(pad,y); sctx.lineTo(w-pad,y); sctx.stroke(); }
+  sctx.beginPath(); sctx.moveTo(X(0),Y(series[0]));
+  series.forEach((v,i)=>sctx.lineTo(X(i),Y(v)));
+  sctx.strokeStyle = accent; sctx.lineWidth = 1.5; sctx.stroke();
+  sctx.lineTo(X(series.length-1), h-pad); sctx.lineTo(X(0), h-pad); sctx.closePath();
+  sctx.globalAlpha = .1; sctx.fillStyle = accent; sctx.fill(); sctx.globalAlpha = 1;
+}
+draw();
+setInterval(()=>{ series.push(8+Math.random()*24); series.shift(); draw(); }, 1000);
+
+/* 主题切换 */
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.addEventListener('click', ()=>{
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  themeBtn.textContent = next === 'dark' ? '夜间' : '日间';
+  draw();
+});
+
+/* 平台 / 模式 / 并发 */
+document.querySelectorAll('#plats .plat').forEach(el=>el.addEventListener('click',()=>{
+  document.querySelectorAll('#plats .plat').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+}));
+document.querySelectorAll('#modeSeg b').forEach(el=>el.addEventListener('click',()=>{
+  document.querySelectorAll('#modeSeg b').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+}));
+document.querySelectorAll('#gateBtns button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#gateBtns button').forEach(x=>x.classList.toggle('on', x===b));
+  document.getElementById('gateVal').textContent = b.dataset.g;
+}));
+
+/* 二维码 */
+const qc = document.getElementById('qrCanvas');
+function drawQR(){
+  const ctx = qc.getContext('2d'), N = 25, cell = 142/N;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,142,142);
+  ctx.fillStyle = '#111820';
+  const finder = (x,y)=>(x<7&&y<7)||(x>N-8&&y<7)||(x<7&&y>N-8);
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    if(finder(x,y)) continue;
+    if(Math.random()>.5) ctx.fillRect(x*cell,y*cell,cell,cell);
+  }
+  [[0,0],[N-7,0],[0,N-7]].forEach(([ox,oy])=>{
+    ctx.fillStyle='#111820'; ctx.fillRect(ox*cell,oy*cell,7*cell,7*cell);
+    ctx.fillStyle='#fff'; ctx.fillRect((ox+1)*cell,(oy+1)*cell,5*cell,5*cell);
+    ctx.fillStyle='#111820'; ctx.fillRect((ox+2)*cell,(oy+2)*cell,3*cell,3*cell);
+  });
+}
+const modal = document.getElementById('qrModal');
+let left = 120, timer = null;
+function paint(){
+  document.getElementById('qrTime').textContent =
+    String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+}
+function openQR(){
+  modal.classList.add('on'); left = 120; drawQR(); paint();
+  clearInterval(timer);
+  timer = setInterval(()=>{ left--; paint(); if(left<=0){ clearInterval(timer); document.getElementById('qrState').textContent='已过期，请刷新'; } },1000);
+}
+function close(){ modal.classList.remove('on'); clearInterval(timer); }
+document.getElementById('qrClose').addEventListener('click', close);
+document.getElementById('qrRefresh').addEventListener('click', ()=>{ open(); document.getElementById('qrState').textContent='等待扫码…'; });
+modal.addEventListener('click', e=>{ if(e.target===modal) close(); });
+document.getElementById('btnStart').addEventListener('click', ()=>{
+  const n = document.querySelector('#plats .plat.on').textContent.trim();
+  push('info', `[${n}] 任务已入队 · 分配 CDP 端口 9222+2`);
+  setTimeout(()=>push('login', `[${n}] 缺少登录态 → 请求二维码`), 800);
+  setTimeout(openQR, 1500);
+});
+setTimeout(()=>{ if(!window.__noAutoQR) openQR(); }, 3000);
+</script>
+</body>
+</html>
