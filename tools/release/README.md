@@ -48,24 +48,26 @@ powershell -ExecutionPolicy Bypass -File tools\release\build_portable_win.ps1 -L
 
 ## 发版流程
 
-Windows 包走 CI，macOS 包本地构建后上传。一条命令搞定：
+**成品不进 GitHub**（版本库和 Release 都不放），统一发到自己的服务器 `crawler.gouhuo.vip`：
 
 ```bash
-git tag v1.2.0 && git push origin v1.2.0   # CI 自动出 win 包并建 Release
-bash tools/release/publish_release.sh v1.2.0
+bash tools/release/publish_to_server.sh              # 构建 mac 包 + 上传两个 zip
+bash tools/release/publish_to_server.sh --skip-build # 复用 dist_release 里已有的产物
 ```
 
-脚本会：构建 mac 包 → 从 Release 补齐 win 包 → 删同名旧资产后重传 → 打印最终资产列表。
-加 `--skip-build` 可复用已有的 `dist_release` 产物。
+脚本会 scp 到 `gouhuo-ecs:/home/admin/crawler-site/`，落地页与下载链接就在那个目录里。
+Windows 包由 CI 在 `windows-latest` 上构建，产物只作为 workflow artifact（需登录、14 天过期），
+要发布就下载下来放进 `dist_release/`，再跑上面的脚本。
 
 **macOS 为什么不走 CI**：本仓库的 GitHub macOS runner 不会被分配执行器，job 提交后直接
 `cancelled`，连日志都不生成（Actions 日志接口返回 BlobNotFound）。所以 `.github/workflows/release-portable.yml`
 只保留 `build-windows` 一个 job，mac 包在 Apple Silicon 机器上本地构建。
 
-下载地址（README 与 Release 说明里都用这两个）：
+下载地址：
 
-- macOS：`https://github.com/ZehonRyu/CrawlerStudio/releases/latest/download/CrawlerStudio-macOS-arm64.zip`
-- Windows：`https://github.com/ZehonRyu/CrawlerStudio/releases/latest/download/CrawlerStudio-win-x64.zip`
+- macOS（Apple Silicon）：`https://crawler.gouhuo.vip/CrawlerStudio-macOS-arm64.zip`
+- Windows 64 位：`https://crawler.gouhuo.vip/CrawlerStudio-win-x64.zip`
+- 落地页：`https://crawler.gouhuo.vip/`（Caddy 配置在服务器 `/etc/caddy/crawler-studio.conf`，root 指向 `crawler-site`）
 
 ## 用户侧数据位置
 

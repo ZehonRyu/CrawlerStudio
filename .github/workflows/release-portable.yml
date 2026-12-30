@@ -2,10 +2,12 @@ name: 打包 Windows 免安装版
 
 # 打 tag（v1.0.0 这类）自动出包并挂到 Release，也可以手动点 Run workflow
 #
+# 成品（安装包）不进版本库，也不挂 GitHub Release，统一发到自己的服务器：
+#   bash tools/release/publish_to_server.sh
+# GitHub 这边只留代码 + 构建脚本；CI 产出的 zip 只作为 workflow artifact（需登录、14 天过期）。
+#
 # 关于 macOS：GitHub 的 macOS runner 在本仓库不会分配执行器（job 直接 cancelled、
-# 无任何日志），所以 mac 包改为本地构建后上传：
-#   bash tools/release/publish_release.sh v1.0.0
-# 该脚本会构建 mac 包、复用 CI 已产出的 win 包（或等待 CI），并把说明和资产一起挂到 Release。
+# 无任何日志），所以 mac 包只能本地构建后上传。
 on:
   push:
     tags:
@@ -72,11 +74,3 @@ jobs:
           name: CrawlerStudio-win-x64
           path: dist_release/CrawlerStudio-win-x64.zip
           retention-days: 14
-
-      - name: 挂到 GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          name: Crawler Studio ${{ github.ref_name }}
-          body: ${{ env.RELEASE_BODY }}
-          files: dist_release/CrawlerStudio-win-x64.zip

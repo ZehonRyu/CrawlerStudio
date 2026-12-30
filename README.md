@@ -25,13 +25,13 @@
 
 ## 下载安装（不用配环境）
 
-不想折腾 Python / Node？直接下免安装包，解压双击就能用。打开 [Releases](https://github.com/ZehonRyu/CrawlerStudio/releases/latest) 按你的系统选：
+不想折腾 Python / Node？直接下免安装包，解压双击就能用。下载页：**https://crawler.gouhuo.vip/**
 
 | 你的电脑 | 下载哪个文件 |
 | --- | --- |
-| Mac（Apple Silicon，M1 / M2 / M3 / M4） | `CrawlerStudio-macOS-arm64.zip` |
+| Mac（Apple Silicon，M1 / M2 / M3 / M4） | [CrawlerStudio-macOS-arm64.zip](https://crawler.gouhuo.vip/CrawlerStudio-macOS-arm64.zip) |
 | Mac（Intel 芯片） | 暂未提供，请按下方"快速开始"在本机运行 |
-| Windows 10 / 11（64 位） | `CrawlerStudio-win-x64.zip` |
+| Windows 10 / 11（64 位） | [CrawlerStudio-win-x64.zip](https://crawler.gouhuo.vip/CrawlerStudio-win-x64.zip) |
 
 - **macOS**：解压后双击 `Crawler Studio.app`。若提示"无法验证开发者"，右键 → 打开 → 再点"打开"。包为 ad-hoc 签名，未做苹果公证。
 - **Windows**：解压后双击 `Crawler Studio.exe`。若被 SmartScreen 拦截，点"更多信息"→"仍要运行"。
