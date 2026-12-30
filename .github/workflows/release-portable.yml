@@ -1,4 +1,4 @@
-name: 打包 Windows 免安装版
+name: 打包免安装版（Windows + macOS）
 
 # 打 tag（v1.0.0 这类）自动出包并挂到 Release，也可以手动点 Run workflow
 on:
@@ -10,11 +10,39 @@ on:
 permissions:
   contents: write
 
-jobs:
-  build:
-    runs-on: windows-latest
-    timeout-minutes: 40
+env:
+  # Release 说明：两个平台分开标注，用户按自己的系统下载对应包
+  RELEASE_BODY: |
+    ## 怎么选
 
+    | 你的电脑 | 下载哪个 |
+    | --- | --- |
+    | Mac（Apple Silicon / M1 M2 M3 M4） | `CrawlerStudio-macOS-arm64.zip` |
+    | Mac（Intel 芯片） | 暂未提供，请在本机用源码运行 `start_mac.command` |
+    | Windows 10 / 11（64 位） | `CrawlerStudio-win-x64.zip` |
+
+    ## 安装
+
+    1. 下载对应平台的 zip，解压到任意目录（不要只解压一部分）。
+    2. **macOS**：双击解压出的 `Crawler Studio.app`。首次打开若提示"无法验证开发者"，右键 → 打开 → 再点"打开"。
+    3. **Windows**：双击解压出的 `Crawler Studio.exe`。若 SmartScreen 拦截，点"更多信息"→"仍要运行"。
+    4. 程序会自己挑一个空闲端口启动，随后用你的默认浏览器打开界面。
+
+    ## 不用另外装环境
+
+    包里自带 Python 运行时、依赖和前端，解压即用。抓数据需要用浏览器内核，程序优先用你电脑上已装的 Chrome / Edge；一个都没有时会在界面顶部提示一键下载（约 600MB，走国内镜像）。
+
+    ## 数据在哪
+
+    - macOS：`~/Library/Application Support/CrawlerStudio/`
+    - Windows：`%LOCALAPPDATA%\CrawlerStudio\`
+
+    > 便携包未做苹果公证 / Windows 代码签名，所以会有上面提到的系统提示，属正常现象。
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -30,23 +58,55 @@ jobs:
           npm ci
           npx vite build
 
-      - name: 打便携包（完整版）
-        shell: pwsh
-        run: ./tools/release/build_portable_win.ps1
-
-      - name: 打便携包（精简版）
-        shell: pwsh
-        run: ./tools/release/build_portable_win.ps1 -Lite -SkipWebUiCheck
+      - name: 打便携包（macOS arm64）
+        run: bash tools/release/build_portable_mac.sh arm64
 
       - uses: actions/upload-artifact@v4
         with:
-          name: CrawlerStudio-win-x64
-          path: dist_release/*.zip
+          name: CrawlerStudio-macOS-arm64
+          path: dist_release/CrawlerStudio-macOS-arm64.zip
           retention-days: 14
 
       - name: 挂到 GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist_release/*.zip
-          generate_release_notes: true
+          name: Crawler Studio ${{ github.ref_name }}
+          body: ${{ env.RELEASE_BODY }}
+          files: dist_release/CrawlerStudio-macOS-arm64.zip
+
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: webui/package-lock.json
+
+      - name: 构建前端
+        working-directory: webui
+        run: |
+          npm ci
+          npx vite build
+
+      - name: 打便携包（Windows x64）
+        shell: pwsh
+        run: ./tools/release/build_portable_win.ps1 -SkipWebUiCheck
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrawlerStudio-win-x64
+          path: dist_release/CrawlerStudio-win-x64.zip
+          retention-days: 14
+
+      - name: 挂到 GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Crawler Studio ${{ github.ref_name }}
+          body: ${{ env.RELEASE_BODY }}
+          files: dist_release/CrawlerStudio-win-x64.zip
