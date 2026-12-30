@@ -85,13 +85,14 @@ export function parseUrl(input: string, platform: string): ParsedId {
     }
   }
 
-  // If it's just an ID (no URL structure), return as unknown type
+  // 裸 ID：形如 sec_uid / user_id / 纯数字 uid，不能是随手粘的一串文字
   if (!trimmed.includes('/') && !trimmed.includes('.')) {
+    const looksLikeId = trimmed.length >= 6 && !/[\u4e00-\u9fa5\s，。！？、]/.test(trimmed)
     return {
       id: trimmed,
       type: 'unknown',
       original: trimmed,
-      isValid: trimmed.length > 0,
+      isValid: looksLikeId,
     }
   }
 
@@ -101,6 +102,17 @@ export function parseUrl(input: string, platform: string): ParsedId {
       type: 'unknown',
       original: trimmed,
       isValid: false,
+    }
+  }
+
+  // 分享短链：内容还没展开，交给后端解析，前端不报错
+  const SHORT_LINKS = [/v\.douyin\.com\//, /xhslink\.com\//, /b23\.tv\//, /v\.kuaishou\.com\//]
+  if (SHORT_LINKS.some((re) => re.test(trimmed))) {
+    return {
+      id: trimmed,
+      type: 'unknown',
+      original: trimmed,
+      isValid: true,
     }
   }
 

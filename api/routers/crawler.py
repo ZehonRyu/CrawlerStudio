@@ -1,15 +1,12 @@
 # -*- coding: utf-8 -*-
 # Crawler Studio · 仅供学习与研究使用，详细条款见项目根目录 LICENSE。
 
+"""任务控制与报告导出路由。格式细节统一交给 export_service。"""
+
 import json
-import re
-import time
-from datetime import datetime
 from typing import Any, Dict, List
-from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import Response
 
 from ..schemas import (
     CrawlerStartRequest,
@@ -17,118 +14,9 @@ from ..schemas import (
     TaskSummary,
     GateRequest,
 )
-from ..services import crawler_manager, task_registry
+from ..services import crawler_manager, creator_resolver, export_service, task_registry
 
 router = APIRouter(prefix="/crawler", tags=["crawler"])
-
-# 事件类型 → 报告里的中文标签（和前端事件流保持一致）
-KIND_LABELS = {
-    "state": "状态",
-    "progress": "进度",
-    "item": "抓到内容",
-    "comment": "抓到评论",
-    "risk": "风控",
-    "login": "登录",
-    "error": "异常",
-    "log": "日志",
-    "frame": "画面",
-}
-
-
-def _event_text(event: Dict[str, Any]) -> str:
-    """把一条事件压成一行可读文本（导出报告用）。"""
-    data = event.get("data") or {}
-    kind = event.get("kind")
-    if kind == "state":
-        return str(data.get("message") or data.get("state") or "")
-    if kind == "progress":
-        bits = []
-        if data.get("keyword"):
-            bits.append(f"关键词「{data['keyword']}」")
-        if data.get("page"):
-            bits.append(f"第 {data['page']} 页")
-        if data.get("wait_sec"):
-            bits.append(f"随机间隔 {data['wait_sec']}s")
-        return " · ".join(bits)
-    if kind == "item":
-        return str(data.get("title") or data.get("content_id") or "抓到一条内容")
-    if kind == "comment":
-        return f"评论 {data.get('content_id', '')} x{data.get('count', 1)}"
-    if kind == "risk":
-        return f"{data.get('marker', '命中风控')}（{data.get('action', 'backoff')}）"
-    if kind == "login":
-        return "等待扫码登录" if data.get("status") == "need_qr" else "登录成功"
-    if kind == "error":
-        return str(data.get("message") or "")
-    return str(data.get("message") or data.get("text") or "")
-
-
-def _safe_name(text: str, limit: int = 40) -> str:
-    cleaned = re.sub(r"[\\/:*?\"<>|\s]+", "_", text).strip("_")
-    return cleaned[:limit] or "task"
-
-
-def _task_markdown(task) -> str:
-    summary = task.summary()
-    started = datetime.fromtimestamp(summary["started_at"]).strftime("%Y-%m-%d %H:%M:%S") if summary.get("started_at") else "—"
-    ended = datetime.fromtimestamp(summary["ended_at"]).strftime("%Y-%m-%d %H:%M:%S") if summary.get("ended_at") else "—"
-    duration = "—"
-    if summary.get("started_at"):
-        end_ts = summary.get("ended_at") or datetime.now().timestamp()
-        duration = f"{int(end_ts - summary['started_at'])} 秒"
-
-    lines = [
-        f"# 采集任务报告 · {summary['id']}",
-        "",
-        "| 项目 | 值 |",
-        "| --- | --- |",
-        f"| 平台 | {summary['platform']} |",
-        f"| 模式 | {summary['crawler_type']} |",
-        f"| 关键词 / ID | {summary.get('keyword') or '—'} |",
-        f"| 状态 | {summary['state']} |",
-        f"| 开始 / 结束 | {started} → {ended} |",
-        f"| 耗时 | {duration} |",
-        f"| 内容 / 评论 | {summary['items']} / {summary['comments']} |",
-        f"| 失败 / 风控 | {summary['failed']} / {summary['risk_hits']} |",
-        f"| 最后动作 | {summary.get('last_action') or '—'} |",
-        f"| CDP 端口 | {summary.get('cdp_port') or '—'} |",
-        "",
-    ]
-    if summary.get("error"):
-        lines += ["## 失败原因", "", f"> {summary['error']}", ""]
-
-    events = list(task.events)
-    lines += ["## 事件时间线", "", "| 时间 | 类型 | 内容 |", "| --- | --- | --- |"]
-    for event in events:
-        if event.get("kind") == "frame":
-            continue
-        ts = datetime.fromtimestamp(event.get("ts", 0)).strftime("%H:%M:%S")
-        label = KIND_LABELS.get(event.get("kind", ""), event.get("kind", ""))
-        text = _event_text(event).replace("|", "\\|")
-        lines.append(f"| {ts} | {label} | {text[:160]} |")
-
-    risks = [e for e in events if e.get("kind") in ("risk", "error")]
-    if risks:
-        lines += ["", "## 风控与异常", ""]
-        for event in risks:
-            ts = datetime.fromtimestamp(event.get("ts", 0)).strftime("%H:%M:%S")
-            lines.append(f"- `{ts}` {KIND_LABELS.get(event['kind'], event['kind'])}：{_event_text(event)}")
-
-    lines += ["", f"> 由 Crawler Studio 生成于 {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", ""]
-    return "\n".join(lines)
-
-
-def _attachment(content: str, filename: str, media_type: str) -> Response:
-    return Response(
-        content=content.encode("utf-8"),
-        media_type=media_type,
-        headers={
-            "Content-Disposition": (
-                f"attachment; filename=\"{quote(filename)}\"; "
-                f"filename*=UTF-8''{quote(filename)}"
-            )
-        },
-    )
 
 
 # ------------------------------------------------------------------ 旧接口
@@ -197,54 +85,6 @@ async def stop_task(task_id: str):
     return {"status": "ok", "message": f"Task {task_id} stopping"}
 
 
-@router.get("/export/tasks")
-async def export_tasks(format: str = "csv"):
-    """导出当前所有任务的汇总（一次批量采集的台账）。"""
-    tasks = task_registry.list_summaries()
-    if format.lower() == "json":
-        return _attachment(
-            json.dumps(tasks, ensure_ascii=False, indent=2, default=str),
-            f"tasks_{datetime.now().strftime('%Y%m%d_%H%M')}.json",
-            "application/json; charset=utf-8",
-        )
-
-    import csv
-    import io
-
-    buffer = io.StringIO()
-    buffer.write("\ufeff")  # Excel 打开中文不乱码
-    writer = csv.writer(buffer)
-    writer.writerow([
-        "任务号", "平台", "模式", "关键词", "状态", "内容", "评论",
-        "失败", "风控", "开始时间", "结束时间", "耗时(秒)", "最后动作",
-    ])
-    for task in tasks:
-        started = task.get("started_at")
-        ended = task.get("ended_at")
-        duration = int((ended or time.time()) - started) if started else ""
-        writer.writerow([
-            task.get("id"),
-            task.get("platform"),
-            task.get("crawler_type"),
-            task.get("keyword") or "",
-            task.get("state"),
-            task.get("items", 0),
-            task.get("comments", 0),
-            task.get("failed", 0),
-            task.get("risk_hits", 0),
-            datetime.fromtimestamp(started).strftime("%Y-%m-%d %H:%M:%S") if started else "",
-            datetime.fromtimestamp(ended).strftime("%Y-%m-%d %H:%M:%S") if ended else "",
-            duration,
-            task.get("last_action") or "",
-        ])
-
-    return _attachment(
-        buffer.getvalue(),
-        f"tasks_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
-        "text/csv; charset=utf-8",
-    )
-
-
 @router.get("/tasks/{task_id}/events")
 async def get_task_events(task_id: str, after: int = 0, limit: int = 400):
     """断线重连时按 seq 补事件。"""
@@ -252,32 +92,6 @@ async def get_task_events(task_id: str, after: int = 0, limit: int = 400):
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     return {"events": task_registry.events_after(task_id, after, limit)}
-
-
-@router.get("/tasks/{task_id}/export")
-async def export_task(task_id: str, format: str = "md"):
-    """导出单个任务的报告。
-
-    - ``format=md``：人看的报告（参数、计数、事件时间线、风控与异常）
-    - ``format=json``：机器用（summary + 全量事件）
-    """
-    task = task_registry.get(task_id)
-    if not task:
-        raise HTTPException(status_code=404, detail="Task not found")
-
-    summary = task.summary()
-    stamp = datetime.now().strftime("%Y%m%d_%H%M")
-    stem = f"{task_id}_{_safe_name(str(summary.get('keyword') or 'task'))}_{stamp}"
-
-    if format.lower() == "json":
-        payload = {"summary": summary, "events": list(task.events)}
-        return _attachment(
-            json.dumps(payload, ensure_ascii=False, indent=2, default=str),
-            f"{stem}.json",
-            "application/json; charset=utf-8",
-        )
-
-    return _attachment(_task_markdown(task), f"{stem}.md", "text/markdown; charset=utf-8")
 
 
 @router.get("/gate")
@@ -289,3 +103,82 @@ async def get_gate():
 async def set_gate(payload: GateRequest):
     task_registry.set_gate(payload.gate)
     return {"gate": task_registry.gate}
+
+
+# ------------------------------------------------------------------ 导出
+@router.get("/export/tasks")
+async def export_tasks(format: str = "csv"):
+    """导出当前所有任务的台账：csv / json / xlsx（xlsx 含汇总、事件、风控三张表）。"""
+    fmt = format.lower()
+    tasks = task_registry.list_summaries()
+    stamp = export_service.stamp()
+
+    if fmt == "json":
+        return export_service.attachment(
+            json.dumps(tasks, ensure_ascii=False, indent=2, default=str),
+            f"tasks_{stamp}.json",
+            "application/json; charset=utf-8",
+        )
+
+    if fmt == "xlsx":
+        events_by_task: Dict[str, List[Dict[str, Any]]] = {}
+        for summary in tasks:
+            task = task_registry.get(str(summary["id"]))
+            if task:
+                events_by_task[str(summary["id"])] = list(task.events)
+        return export_service.attachment(
+            export_service.tasks_xlsx(tasks, events_by_task),
+            f"tasks_{stamp}.xlsx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+
+    return export_service.attachment(
+        export_service.tasks_csv(tasks),
+        f"tasks_{stamp}.csv",
+        "text/csv; charset=utf-8",
+    )
+
+
+@router.get("/tasks/{task_id}/export")
+async def export_task(task_id: str, format: str = "md"):
+    """导出单个任务的报告：md / json / xlsx。"""
+    task = task_registry.get(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    fmt = format.lower()
+    summary = task.summary()
+    stem = f"{task_id}_{export_service.safe_name(str(summary.get('keyword') or 'task'))}_{export_service.stamp()}"
+
+    if fmt == "json":
+        return export_service.attachment(
+            json.dumps({"summary": summary, "events": list(task.events)},
+                       ensure_ascii=False, indent=2, default=str),
+            f"{stem}.json",
+            "application/json; charset=utf-8",
+        )
+
+    if fmt == "xlsx":
+        return export_service.attachment(
+            export_service.task_xlsx(task),
+            f"{stem}.xlsx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+
+    return export_service.attachment(
+        export_service.task_markdown(task),
+        f"{stem}.md",
+        "text/markdown; charset=utf-8",
+    )
+
+
+# ------------------------------------------------------------------ 创作者解析
+@router.post("/resolve-creator")
+async def resolve_creator(payload: Dict[str, Any]):
+    """把一段分享文案/链接/短链解析成创作者 ID。
+
+    body: {"platform": "dy", "text": "3.56 复制打开抖音... https://v.douyin.com/xxx/"}
+    """
+    platform = str(payload.get("platform") or "dy")
+    text = str(payload.get("text") or "")
+    return await creator_resolver.resolve_many(platform, text)

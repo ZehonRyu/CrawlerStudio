@@ -5,6 +5,7 @@ from .crawler_manager import CrawlerManager, crawler_manager
 from .task_registry import Task, TaskRegistry, task_registry
 from .event_parser import EventParser
 from .browser_view import FrameGrabber, frame_grabber
+from . import creator_resolver
 
 __all__ = [
     "CrawlerManager",
@@ -15,4 +16,5 @@ __all__ = [
     "EventParser",
     "FrameGrabber",
     "frame_grabber",
+    "creator_resolver",
 ]

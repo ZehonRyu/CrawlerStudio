@@ -31,8 +31,8 @@
     "keywords": "关键词",
     "keywordsHint": "输入关键词后按回车添加",
     "keywordsPlaceholder": "输入关键词，按回车添加…",
-    "specifiedIds": "帖子 / 视频 ID",
-    "specifiedIdsHint": "输入帖子或视频的 ID / URL，每行一个或用逗号分隔",
+    "specifiedIds": "要抓哪些内容",
+    "specifiedIdsHint": "粘贴帖子/视频链接或分享文案，一行一个；会自动识别",
     "specifiedIdsPlaceholder": {
       "bili": "示例：\nBV1xxxx\nhttps://www.bilibili.com/video/BV1xxxx",
       "xhs": "示例：\nhttps://www.xiaohongshu.com/explore/xxx?xsec_token=xxx\n（必须包含 xsec_token 参数）",
@@ -41,16 +41,16 @@
       "ks": "示例：\n3xf8enb8dbj6uig\nhttps://www.kuaishou.com/short-video/xxx",
       "default": "输入帖子 / 视频 ID 或 URL…"
     },
-    "creatorIds": "创作者 ID",
-    "creatorIdsHint": "输入创作者主页链接或 sec_uid（形如 MS4wLjABAAAA…），每行一个或用逗号分隔",
-    "dyCreatorInvalid": "有 {{count}} 项没能识别：抖音请粘贴作者主页链接（https://www.douyin.com/user/…）或 sec_uid 本身，视频链接和 v.douyin.com 分享链接不算作者主页。",
+    "creatorIds": "要抓哪些博主",
+    "creatorIdsHint": "粘贴博主主页链接，或 App 里「分享主页」复制的那段文字；一行一个",
+    "dyCreatorInvalid": "有 {{count}} 项没能识别，把博主主页链接或 App 分享文案粘进来就行",
     "creatorIdsPlaceholder": {
-      "bili": "示例：\n123456789\nhttps://space.bilibili.com/123456789",
-      "xhs": "示例：\nhttps://www.xiaohongshu.com/user/profile/xxx?xsec_token=xxx\n（必须包含 xsec_token 参数）",
-      "dy": "示例：\nMS4wLjABAAAAxxx\nhttps://www.douyin.com/user/MS4wLjABAAAAxxx",
-      "wb": "示例：\n1234567890\nhttps://weibo.com/u/1234567890",
-      "ks": "示例：\n3x84qugg4ch9zhs\nhttps://www.kuaishou.com/profile/xxx",
-      "default": "输入创作者 ID 或 URL…"
+      "dy": "粘贴主页链接或分享文案，例如：\nhttps://v.douyin.com/xxxxxx/",
+      "xhs": "粘贴 App 里「分享主页」的整段文字（含完整的分享链接）",
+      "bili": "粘贴主页链接，例如：\nhttps://space.bilibili.com/123456789",
+      "wb": "粘贴主页链接或分享文案，一行一个",
+      "ks": "粘贴主页链接或分享文案，一行一个",
+      "default": "粘贴博主主页链接或分享文案，一行一个"
     },
     "loginMethod": "登录方式",
     "loginMethodPlaceholder": "选择登录方式",
@@ -112,12 +112,12 @@
   },
   "help": {
     "dyCreator": {
-      "title": "不知道怎么拿抖音作者的 sec_uid？",
-      "subtitle": "3 步，约 30 秒；手机 App 里看不到，要用电脑浏览器",
+      "title": "自动识别不出来？手动补一下",
+      "subtitle": "分享文案、主页链接、v.douyin.com 短链都会自动解析，一般不用手动找",
       "step1": "电脑浏览器打开 douyin.com，搜索作者昵称，点进他的主页。",
       "step2": "看地址栏：https://www.douyin.com/user/ 后面那一长串（MS4wLjABAAAA 开头）就是 sec_uid。",
       "step3": "整条链接或这一串直接粘到上面的输入框；多个作者换行分隔，一次一起抓。",
-      "note": "主页链接和 sec_uid 填哪个都行，程序会自动从链接里把 sec_uid 提取出来；短链接 v.douyin.com 不能当主页用。",
+      "note": "三种写法都能识别：完整主页链接、sec_uid 本身、v.douyin.com 分享短链。只有都失败时才需要按上面 3 步手动取一次。",
       "exampleLabel": "可复制的示例",
       "copy": "复制示例",
       "copied": "已复制",

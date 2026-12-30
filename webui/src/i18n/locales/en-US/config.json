@@ -31,8 +31,8 @@
     "keywords": "Keywords",
     "keywordsHint": "Press Enter to add a keyword",
     "keywordsPlaceholder": "Type a keyword, press Enter to add...",
-    "specifiedIds": "Post / video IDs",
-    "specifiedIdsHint": "Enter post or video IDs / URLs, one per line or comma-separated",
+    "specifiedIds": "What to crawl",
+    "specifiedIdsHint": "Paste post/video links or share text, one per line",
     "specifiedIdsPlaceholder": {
       "bili": "Examples:\nBV1xxxx\nhttps://www.bilibili.com/video/BV1xxxx",
       "xhs": "Examples:\nhttps://www.xiaohongshu.com/explore/xxx?xsec_token=xxx\n(must include xsec_token)",
@@ -41,16 +41,16 @@
       "ks": "Examples:\n3xf8enb8dbj6uig\nhttps://www.kuaishou.com/short-video/xxx",
       "default": "Enter post / video ID or URL..."
     },
-    "creatorIds": "Creator IDs",
-    "creatorIdsHint": "Enter creator profile URLs or sec_uid (e.g. MS4wLjABAAAA...), one per line or comma-separated",
-    "dyCreatorInvalid": "{{count}} item(s) could not be recognized: for Douyin paste the creator profile URL (https://www.douyin.com/user/...) or the sec_uid itself — video links and v.douyin.com share links are not profiles.",
+    "creatorIds": "Which creators",
+    "creatorIdsHint": "Paste a profile URL or the whole share text from the app, one per line",
+    "dyCreatorInvalid": "{{count}} item(s) could not be recognized — paste the profile link or the app share text",
     "creatorIdsPlaceholder": {
-      "bili": "Examples:\n123456789\nhttps://space.bilibili.com/123456789",
-      "xhs": "Examples:\nhttps://www.xiaohongshu.com/user/profile/xxx?xsec_token=xxx\n(must include xsec_token)",
-      "dy": "Examples:\nMS4wLjABAAAAxxx\nhttps://www.douyin.com/user/MS4wLjABAAAAxxx",
-      "wb": "Examples:\n1234567890\nhttps://weibo.com/u/1234567890",
-      "ks": "Examples:\n3x84qugg4ch9zhs\nhttps://www.kuaishou.com/profile/xxx",
-      "default": "Enter creator ID or URL..."
+      "dy": "Paste a profile link or share text, e.g.\nhttps://v.douyin.com/xxxxxx/",
+      "xhs": "Paste the full share text from the app (keep the whole link)",
+      "bili": "Paste a profile link, e.g.\nhttps://space.bilibili.com/123456789",
+      "wb": "Paste a profile link or share text, one per line",
+      "ks": "Paste a profile link or share text, one per line",
+      "default": "Paste a profile link or share text, one per line"
     },
     "loginMethod": "Login method",
     "loginMethodPlaceholder": "Select login method",
@@ -112,12 +112,12 @@
   },
   "help": {
     "dyCreator": {
-      "title": "Not sure how to get a Douyin sec_uid?",
-      "subtitle": "3 steps, ~30 seconds. Not visible in the mobile app — use a desktop browser",
+      "title": "Couldn't resolve it automatically? Fill it in manually",
+      "subtitle": "Share text, profile URLs and v.douyin.com short links are parsed for you",
       "step1": "Open douyin.com in a desktop browser, search the creator's name and open their profile.",
       "step2": "Look at the address bar: the long string after https://www.douyin.com/user/ (starting with MS4wLjABAAAA) is the sec_uid.",
       "step3": "Paste the whole URL or that string into the field above; separate multiple creators with new lines.",
-      "note": "Either form works — the app extracts the sec_uid from profile URLs automatically. Short v.douyin.com links are not profiles.",
+      "note": "All three forms work: full profile URL, the sec_uid itself, or a v.douyin.com share link. Only fall back to the 3 steps above if everything fails.",
       "exampleLabel": "Copyable example",
       "copy": "Copy",
       "copied": "Copied",

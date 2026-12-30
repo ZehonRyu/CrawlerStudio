@@ -35,16 +35,19 @@ export function ParsedIdList({ value, platform, type, onChange, disabled }: Pars
 
   return (
     <div className="mt-2 space-y-1.5">
-      <div className="font-mono text-[10px] text-cyber-text-muted">
-        {hasInvalid
-          ? `解析到 ${parsed.length} 项（橙色项需要修正）：`
-          : `已识别 ${parsed.length} 个${type === 'detail' ? '帖子/视频' : '创作者'}：`}
-      </div>
+      {parsed.length > 1 && (
+        <div className="text-[11px] text-cyber-text-muted">
+          {hasInvalid
+            ? `识别到 ${parsed.length} 项，橙色那条没看懂，点 × 删掉重贴`
+            : `已识别 ${parsed.length} ${type === 'detail' ? '条内容' : '位博主'}`}
+        </div>
+      )}
       <div className="flex flex-wrap gap-1.5">
         {parsed.map((item, index) => (
           <ParsedIdTag
             key={`${item.id}-${index}`}
             item={item}
+            index={index}
             expectedType={type}
             onRemove={!disabled && onChange && index < items.length ? () => removeAt(index) : undefined}
           />
@@ -56,11 +59,12 @@ export function ParsedIdList({ value, platform, type, onChange, disabled }: Pars
 
 interface ParsedIdTagProps {
   item: ParsedId
+  index: number
   expectedType: 'detail' | 'creator'
   onRemove?: () => void
 }
 
-function ParsedIdTag({ item, expectedType, onRemove }: ParsedIdTagProps) {
+function ParsedIdTag({ item, index, expectedType, onRemove }: ParsedIdTagProps) {
   const typeMatch =
     item.type === 'unknown' ||
     (expectedType === 'detail' && item.type === 'video') ||
@@ -68,9 +72,13 @@ function ParsedIdTag({ item, expectedType, onRemove }: ParsedIdTagProps) {
 
   const needsWarning = !item.isValid || !typeMatch
 
+  const label = needsWarning
+    ? '没认出'
+    : `${expectedType === 'creator' ? '博主' : '内容'} ${index + 1}`
+
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[10px] ${
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium ${
         needsWarning
           ? 'border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
           : 'border border-cyber-neon-cyan/30 bg-cyber-neon-cyan/10 text-cyber-neon-cyan'
@@ -82,9 +90,7 @@ function ParsedIdTag({ item, expectedType, onRemove }: ParsedIdTagProps) {
       ) : (
         <Check className="h-3 w-3 flex-shrink-0" />
       )}
-      <span className="max-w-[120px] truncate">
-        {item.id.length > 20 ? item.id.slice(0, 8) + '...' + item.id.slice(-8) : item.id}
-      </span>
+      <span className="max-w-[120px] truncate">{label}</span>
       {onRemove && (
         <button
           type="button"

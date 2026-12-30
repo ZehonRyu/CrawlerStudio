@@ -1,7 +1,8 @@
 import type { ComponentType, ReactNode, KeyboardEvent } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, ChevronDown, ChevronUp, Database, Globe, Image as ImageIcon, KeyRound, MessageSquare, Play, Sparkles, Square, X } from 'lucide-react'
+import { AlertTriangle, BookmarkPlus, ChevronDown, ChevronUp, Database, Globe, Image as ImageIcon, KeyRound, Loader2, MessageSquare, Play, Save, Sparkles, Square, Trash2, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
@@ -20,6 +21,14 @@ import { usePlatforms, useConfigOptions, useStartCrawler, useStopCrawler } from 
 import { ParsedIdList } from './ParsedIdList'
 import { DouyinCreatorHelp } from './DouyinCreatorHelp'
 import { parseMultipleUrls } from '@/lib/urlParser'
+import api from '@/lib/api'
+import {
+  deletePreset,
+  loadPresets,
+  savePreset,
+  validateConfig,
+  type ConfigPreset,
+} from '@/lib/presets'
 
 type SectionProps = {
   title: string
@@ -183,7 +192,12 @@ function OptionRow({ checked, onCheckedChange, disabled, icon: Icon, title, hint
   )
 }
 
-export function CrawlerConfigPanel() {
+interface CrawlerConfigPanelProps {
+  collapsed: boolean
+  onToggleCollapsed: (collapsed: boolean) => void
+}
+
+export function CrawlerConfigPanel({ collapsed, onToggleCollapsed }: CrawlerConfigPanelProps) {
   const { t } = useTranslation('config')
   const config = useCrawlerStore((state) => state.config)
   const updateConfig = useCrawlerStore((state) => state.updateConfig)
@@ -220,10 +234,106 @@ export function CrawlerConfigPanel() {
   }
 
   // 任务跑起来之后配置区自动收起，把屏幕让给指挥舱；随时可展开再改
-  const [collapsed, setCollapsed] = useState(false)
   useEffect(() => {
-    if (isRunning) setCollapsed(true)
-  }, [isRunning])
+    if (isRunning) onToggleCollapsed(true)
+  }, [isRunning, onToggleCollapsed])
+
+  // 配置预设（localStorage，Cookie 不落盘）
+  const [presets, setPresets] = useState<ConfigPreset[]>(() => loadPresets())
+  const [selectedPresetId, setSelectedPresetId] = useState('')
+  const [presetName, setPresetName] = useState('')
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false)
+
+  const applyPreset = (id: string) => {
+    setSelectedPresetId(id)
+    const preset = presets.find((p) => p.id === id)
+    if (!preset) return
+    updateConfig({ ...preset.config, cookies: config.cookies })
+    toast.success(`已载入预设「${preset.name}」`)
+  }
+
+  const handleSavePreset = () => {
+    const name = presetName.trim()
+    if (!name) return
+    setPresets(savePreset(name, config))
+    setPresetName('')
+    setSaveDialogOpen(false)
+    toast.success(`已保存预设「${name}」（Cookie 不会保存）`)
+  }
+
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+
+  const handleDeletePreset = () => {
+    if (!selectedPresetId) return
+    setDeleteDialogOpen(true)
+  }
+
+  const confirmDeletePreset = () => {
+    const target = presets.find((p) => p.id === selectedPresetId) || null
+    setPresets(deletePreset(selectedPresetId))
+    setSelectedPresetId('')
+    setDeleteDialogOpen(false)
+    toast.success(`已删除预设「${target?.name ?? ''}」`, {
+      action: target
+        ? {
+            label: '撤销',
+            onClick: () => {
+              setPresets(savePreset(target.name, target.config))
+            },
+          }
+        : undefined,
+    })
+  }
+
+  // ---------------------------------------------------------------- 创作者 ID 自动识别
+  const [resolving, setResolving] = useState(false)
+  const [resolveHint, setResolveHint] = useState<string | null>(null)
+  const [helpOpen, setHelpOpen] = useState(false)
+
+  const autoResolveCreators = async (raw?: string) => {
+    // 小红书必须保留带 xsec_token 的完整分享链接，替换成裸 ID 反而抓不到，跳过
+    if (config.platform === 'xhs') return
+    const text = (raw ?? config.creator_ids).trim()
+    if (!text || resolving) return
+    setResolving(true)
+    setResolveHint(null)
+    try {
+      const { data } = await api.post<{ ok: boolean; ids: string[]; details?: unknown[] }>(
+        '/crawler/resolve-creator',
+        { platform: config.platform, text },
+      )
+      if (data.ok && data.ids?.length) {
+        updateConfig({ creator_ids: data.ids.join('\n') })
+        toast.success(`已识别 ${data.ids.length} 个创作者 ID`)
+      } else {
+        setResolveHint('没认出创作者 ID，粘贴博主主页链接或分享文案再试一次')
+      }
+    } catch {
+      setResolveHint('识别失败，请稍后再试')
+    } finally {
+      setResolving(false)
+    }
+  }
+
+  const handleCreatorPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = e.clipboardData.getData('text')
+    // 只有粘进来的是链接/分享文案时才自动识别，手工敲 ID 不打扰
+    if (!/https?:\/\//.test(pasted)) return
+    window.setTimeout(() => autoResolveCreators(pasted), 60)
+  }
+
+  const handleCreatorBlur = () => {
+    // 粘贴后立即点别处时 onPaste 也能兜住，这里再补一次 (只在明显是链接时)
+    if (resolving) return
+    const text = config.creator_ids
+    if (!/https?:\/\//.test(text) || /\/user\/|profile\/|space\.bilibili/.test(text)) {
+      // 已是可直读的主页链接就不打扰
+      if (!/v\.douyin\.com|xhslink|b23\.tv|v\.kuaishou/.test(text)) return
+    }
+    autoResolveCreators()
+  }
+
+  const validationError = validateConfig(config)
 
   const platformLabel = t(`options.platforms.${config.platform}`, { defaultValue: config.platform })
   const typeLabel = t(`options.crawlerTypes.${config.crawler_type}`, { defaultValue: config.crawler_type })
@@ -233,7 +343,8 @@ export function CrawlerConfigPanel() {
   const startButton = (
     <Button
       onClick={handleStart}
-      disabled={isBusy}
+      disabled={isBusy || Boolean(validationError)}
+      title={validationError || undefined}
       className={`rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-sm font-semibold tracking-tight text-white shadow-lg shadow-indigo-500/25 transition-all hover:brightness-110 hover:shadow-indigo-500/35 active:scale-[0.995] disabled:opacity-60 ${
         collapsed ? 'h-9 px-4' : 'h-12 flex-1'
       }`}
@@ -285,7 +396,7 @@ export function CrawlerConfigPanel() {
     return (
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-cyber-border-subtle bg-cyber-bg-panel px-3 py-2 shadow-[var(--shadow-soft)]">
         <button
-          onClick={() => setCollapsed(false)}
+          onClick={() => onToggleCollapsed(false)}
           className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium text-cyber-text-secondary transition-colors hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary"
           title="展开采集配置"
         >
@@ -335,7 +446,7 @@ export function CrawlerConfigPanel() {
           {t('hero.badge')}
         </span>
         <button
-          onClick={() => setCollapsed(true)}
+          onClick={() => onToggleCollapsed(true)}
           className="inline-flex items-center gap-1 rounded-full border border-cyber-border-subtle bg-cyber-bg-panel/70 px-3 py-1 text-[11px] font-medium text-cyber-text-secondary transition-colors hover:border-cyber-neon-cyan/40 hover:text-cyber-neon-cyan"
           title="收起配置，把屏幕留给任务指挥舱"
         >
@@ -344,8 +455,50 @@ export function CrawlerConfigPanel() {
         </button>
       </div>
 
+      {/* Preset bar: one-click load / save / delete */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-cyber-border-subtle bg-cyber-bg-panel/70 px-3 py-2">
+        <BookmarkPlus className="h-3.5 w-3.5 text-cyber-text-muted" />
+        <span className="text-[11px] font-medium text-cyber-text-secondary">配置预设</span>
+        <select
+          value={selectedPresetId}
+          onChange={(e) => applyPreset(e.target.value)}
+          className="h-7 min-w-[180px] rounded-md border border-cyber-border-subtle bg-cyber-bg-tertiary px-2 text-[11px] text-cyber-text-primary outline-none focus:border-cyber-neon-cyan/60"
+          title="一键填入已保存的采集配置"
+        >
+          <option value="">
+            {presets.length > 0 ? '选择预设快速填入…' : '还没有保存过预设'}
+          </option>
+          {presets.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.name}
+            </option>
+          ))}
+        </select>
+        <button
+          onClick={() => setSaveDialogOpen(true)}
+          className="inline-flex h-7 items-center gap-1 rounded-md border border-cyber-border-subtle bg-cyber-bg-tertiary px-2 text-[11px] text-cyber-text-secondary transition-colors hover:border-cyber-neon-cyan/40 hover:text-cyber-neon-cyan"
+        >
+          <Save className="h-3 w-3" />
+          保存当前
+        </button>
+        <button
+          onClick={handleDeletePreset}
+          disabled={!selectedPresetId}
+          className="inline-flex h-7 items-center gap-1 rounded-md border border-cyber-border-subtle bg-cyber-bg-tertiary px-2 text-[11px] text-cyber-text-muted transition-colors hover:border-rose-500/40 hover:text-rose-500 disabled:opacity-40"
+          title="删除选中的预设"
+        >
+          <Trash2 className="h-3 w-3" />
+          删除
+        </button>
+        <span className="ml-auto hidden text-[10px] text-cyber-text-muted md:inline">
+          {presets.length > 0
+            ? '预设不保存 Cookie · 当前配置自动记忆'
+            : '配置好之后点「保存当前」就能存成预设 · 当前配置自动记忆'}
+        </span>
+      </div>
+
       {/* Row 1: Three Config Columns */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
         {/* Column 1: Target & Mode Section */}
         <Section
           title={t('section.targetMatrix.title')}
@@ -444,10 +597,39 @@ export function CrawlerConfigPanel() {
               <textarea
                 value={config.creator_ids}
                 onChange={(e) => updateConfig({ creator_ids: e.target.value })}
+                onPaste={handleCreatorPaste}
+                onBlur={handleCreatorBlur}
                 disabled={isDisabled}
                 placeholder={t(`field.creatorIdsPlaceholder.${config.platform}`, t('field.creatorIdsPlaceholder.default'))}
                 className={textareaClass}
               />
+              {resolving && (
+                <p className="flex items-center gap-1.5 text-[11px] text-cyber-text-muted">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  正在识别…
+                </p>
+              )}
+              {!resolving && resolveHint && (
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="text-cyber-neon-orange">{resolveHint}</span>
+                  <button
+                    type="button"
+                    onClick={() => autoResolveCreators()}
+                    className="text-cyber-text-secondary underline decoration-dotted underline-offset-2 transition hover:text-cyber-neon-cyan"
+                  >
+                    再试一次
+                  </button>
+                  {config.platform === 'dy' && (
+                    <button
+                      type="button"
+                      onClick={() => setHelpOpen(true)}
+                      className="text-cyber-text-secondary underline decoration-dotted underline-offset-2 transition hover:text-cyber-neon-cyan"
+                    >
+                      怎么找
+                    </button>
+                  )}
+                </div>
+              )}
               <ParsedIdList
                 value={config.creator_ids}
                 platform={config.platform}
@@ -457,17 +639,19 @@ export function CrawlerConfigPanel() {
               />
               {config.platform === 'dy' && (
                 <>
-                  {dyCreatorInvalidCount > 0 ? (
+                  {dyCreatorInvalidCount > 1 ? (
                     <div className="flex items-start gap-2 rounded-xl border border-cyber-neon-orange/25 bg-cyber-neon-orange/10 px-3 py-2.5 text-[11px] leading-relaxed text-cyber-neon-orange">
                       <AlertTriangle className="mt-[1px] h-3.5 w-3.5 flex-shrink-0" />
                       <span>{t('field.dyCreatorInvalid', { count: dyCreatorInvalidCount })}</span>
                     </div>
                   ) : null}
-                  <DouyinCreatorHelp
-                    disabled={isDisabled}
-                    autoOpen={dyCreatorInvalidCount > 0}
-                    onFill={(text) => updateConfig({ creator_ids: text })}
-                  />
+                  {helpOpen && (
+                    <DouyinCreatorHelp
+                      disabled={isDisabled}
+                      autoOpen
+                      onFill={(text) => updateConfig({ creator_ids: text })}
+                    />
+                  )}
                 </>
               )}
               {config.platform === 'xhs' && (
@@ -606,9 +790,64 @@ export function CrawlerConfigPanel() {
         <p className="px-1 text-[11px] leading-relaxed text-cyber-text-muted">
           {t('button.parallelHint')}
         </p>
+        {validationError && (
+          <p className="flex items-center gap-1.5 px-1 text-[11px] text-amber-600 dark:text-amber-400">
+            <AlertTriangle className="h-3 w-3 flex-shrink-0" />
+            {validationError}
+          </p>
+        )}
       </div>
 
       {stopConfirm}
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>删除这个预设？</DialogTitle>
+            <DialogDescription>
+              将删除「{presets.find((p) => p.id === selectedPresetId)?.name ?? ''}」。删除后当前配置不受影响，
+              需要的话可以再从「保存当前」存一次。
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              取消
+            </Button>
+            <Button variant="destructive" onClick={confirmDeletePreset}>
+              删除
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>保存配置预设</DialogTitle>
+            <DialogDescription>
+              记住当前平台、模式、关键词与输出选项，下次一键载入。Cookie 不会被保存。
+            </DialogDescription>
+          </DialogHeader>
+          <Input
+            autoFocus
+            value={presetName}
+            onChange={(e) => setPresetName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleSavePreset()
+            }}
+            placeholder="例如：小红书 AI 工具关键词"
+            className="h-10 text-[13px]"
+          />
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setSaveDialogOpen(false)}>
+              取消
+            </Button>
+            <Button onClick={handleSavePreset} disabled={!presetName.trim()}>
+              保存预设
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
