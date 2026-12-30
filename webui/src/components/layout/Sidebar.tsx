@@ -20,10 +20,12 @@ export function Sidebar({ onShowDisclaimer }: SidebarProps) {
 
   return (
     <header className="relative z-20 flex h-16 shrink-0 items-center border-b border-cyber-border-subtle/70 bg-cyber-bg-primary/70 backdrop-blur-xl">
+      {/* Dark only: faint horizon line under the top bar */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-px bg-gradient-to-r from-transparent via-cyber-neon-cyan/50 to-transparent dark:block" />
       <div className="mx-auto flex h-full w-full max-w-[1480px] items-center justify-between gap-3 px-4 md:px-7">
         {/* Brand */}
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-lg shadow-indigo-500/25">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-lg shadow-indigo-500/25 dark:shadow-[0_0_22px_-4px_rgb(129_140_248_/_0.7)]">
             <Layers className="h-[18px] w-[18px]" />
           </div>
           <div className="flex min-w-0 flex-col leading-tight">

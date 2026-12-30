@@ -86,11 +86,11 @@ export const tasksApi = {
     }),
   getGate: () => api.get<{ gate: number; running: number }>('/crawler/gate'),
   setGate: (gate: number) => api.post<{ gate: number }>('/crawler/gate', { gate }),
-  /** 单任务报告下载地址：md 给人看，json 给程序用 */
-  exportUrl: (id: string, format: 'md' | 'json' = 'md') =>
+  /** 单任务报告：md / xlsx 给人看，json 给程序用 */
+  exportUrl: (id: string, format: 'md' | 'json' | 'xlsx' = 'md') =>
     `/api/crawler/tasks/${encodeURIComponent(id)}/export?format=${format}`,
-  /** 所有任务的台账（csv 给 Excel，json 给程序） */
-  exportAllUrl: (format: 'csv' | 'json' = 'csv') =>
+  /** 所有任务的台账：csv / xlsx 给 Excel，json 给程序 */
+  exportAllUrl: (format: 'csv' | 'json' | 'xlsx' = 'csv') =>
     `/api/crawler/export/tasks?format=${format}`,
 }
 
@@ -103,6 +103,9 @@ export const dataApi = {
     }),
   getStats: () => api.get('/data/stats'),
   getDownloadUrl: (path: string) => `/api/data/download/${encodePath(path)}`,
+  /** 规范化导出：把 jsonl/json/csv/xlsx 统一转成带样式的 Excel / CSV */
+  getExportUrl: (path: string, format: 'xlsx' | 'csv' = 'xlsx') =>
+    `/api/data/export/${encodePath(path)}?format=${format}`,
 }
 
 /** 逐段编码，避免文件名里的中文 / 空格 / # 破坏 URL */
@@ -151,6 +154,33 @@ export interface EnvCheckResult {
 
 export const envApi = {
   check: () => api.get<EnvCheckResult>('/env/check'),
+}
+
+export interface BrowserProbe {
+  ok: boolean
+  kind: string | null
+  label: string | null
+  version: string | null
+  bundled_installed: boolean
+  can_install: boolean
+  download_host: string
+  platform: string
+  candidates: { channel: string; label: string; path: string }[]
+}
+
+export interface BrowserInstallStatus {
+  state: 'idle' | 'running' | 'done' | 'error'
+  error: string | null
+  progress: number
+  log: string[]
+  bundled_installed: boolean
+  target: string
+}
+
+export const systemApi = {
+  browser: () => api.get<BrowserProbe>('/system/browser'),
+  installBrowser: () => api.post<{ started: boolean; reason: string }>('/system/browser/install'),
+  installProgress: () => api.get<BrowserInstallStatus>('/system/browser/install'),
 }
 
 export default api

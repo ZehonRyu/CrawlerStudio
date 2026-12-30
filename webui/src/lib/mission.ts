@@ -3,52 +3,96 @@
  * 类名全部写成静态字符串，避免 Tailwind 摇树漏掉。
  */
 
-export const PLATFORM_META: Record<string, { label: string; chip: string; bar: string }> = {
+export interface PlatformTheme {
+  label: string
+  chip: string
+  bar: string
+  /** 左边条 / 泳道 / 角标共用 */
+  edge: string
+  dot: string
+  /** SVG 图表与泳道使用的真实色值（随平台区分） */
+  hex: string
+  glow: string
+}
+
+export const PLATFORM_META: Record<string, PlatformTheme> = {
   xhs: {
     label: '小红书',
     chip: 'ring-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-300',
     bar: 'bg-rose-500',
+    edge: 'border-l-rose-500',
+    dot: 'bg-rose-500',
+    hex: '#f43f5e',
+    glow: 'shadow-[0_0_14px_-4px_rgb(244_63_94_/_0.7)]',
   },
   dy: {
     label: '抖音',
     chip: 'ring-slate-500/25 bg-slate-500/10 text-slate-700 dark:text-slate-200',
     bar: 'bg-slate-500 dark:bg-slate-300',
+    edge: 'border-l-slate-500 dark:border-l-slate-300',
+    dot: 'bg-slate-600 dark:bg-slate-200',
+    hex: '#cbd5e1',
+    glow: 'shadow-[0_0_14px_-4px_rgb(203_213_225_/_0.6)]',
   },
   ks: {
     label: '快手',
     chip: 'ring-orange-500/25 bg-orange-500/10 text-orange-600 dark:text-orange-300',
     bar: 'bg-orange-500',
+    edge: 'border-l-orange-500',
+    dot: 'bg-orange-500',
+    hex: '#f97316',
+    glow: 'shadow-[0_0_14px_-4px_rgb(249_115_22_/_0.7)]',
   },
   bili: {
     label: 'B站',
     chip: 'ring-sky-500/25 bg-sky-500/10 text-sky-600 dark:text-sky-300',
     bar: 'bg-sky-500',
+    edge: 'border-l-sky-500',
+    dot: 'bg-sky-500',
+    hex: '#0ea5e9',
+    glow: 'shadow-[0_0_14px_-4px_rgb(14_165_233_/_0.7)]',
   },
   wb: {
     label: '微博',
     chip: 'ring-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-300',
     bar: 'bg-amber-500',
+    edge: 'border-l-amber-500',
+    dot: 'bg-amber-500',
+    hex: '#f59e0b',
+    glow: 'shadow-[0_0_14px_-4px_rgb(245_158_11_/_0.7)]',
   },
   tieba: {
     label: '贴吧',
     chip: 'ring-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-300',
     bar: 'bg-blue-500',
+    edge: 'border-l-blue-500',
+    dot: 'bg-blue-500',
+    hex: '#3b82f6',
+    glow: 'shadow-[0_0_14px_-4px_rgb(59_130_246_/_0.7)]',
   },
   zhihu: {
     label: '知乎',
     chip: 'ring-indigo-500/25 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300',
     bar: 'bg-indigo-500',
+    edge: 'border-l-indigo-500',
+    dot: 'bg-indigo-500',
+    hex: '#6366f1',
+    glow: 'shadow-[0_0_14px_-4px_rgb(99_102_241_/_0.7)]',
   },
 }
 
-export function platformMeta(platform: string) {
-  return (
-    PLATFORM_META[platform] ?? {
-      label: platform.toUpperCase(),
-      chip: 'ring-cyber-border-default bg-cyber-bg-tertiary text-cyber-text-secondary',
-      bar: 'bg-cyber-text-muted',
-    }
-  )
+const FALLBACK_META: PlatformTheme = {
+  label: '',
+  chip: 'ring-cyber-border-default bg-cyber-bg-tertiary text-cyber-text-secondary',
+  bar: 'bg-cyber-text-muted',
+  edge: 'border-l-cyber-text-muted',
+  dot: 'bg-cyber-text-muted',
+  hex: '#94a3b8',
+  glow: '',
+}
+
+export function platformMeta(platform: string): PlatformTheme {
+  return PLATFORM_META[platform] ?? { ...FALLBACK_META, label: platform.toUpperCase() }
 }
 
 export type StateMeta = {

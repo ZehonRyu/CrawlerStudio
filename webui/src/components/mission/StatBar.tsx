@@ -3,6 +3,7 @@ import { Activity, CircleCheck, CircleSlash, Gauge, Loader2, ShieldAlert, Wifi, 
 import { useTaskStore } from '@/store/taskStore'
 import { tasksApi } from '@/lib/api'
 import { formatSeconds } from '@/lib/mission'
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 
 /** 时钟：让"已运行时长"每秒都在动，而不是等状态刷新 */
 function useTicker(ms = 1000) {
@@ -18,15 +19,18 @@ function Stat(props: {
   icon: typeof Activity
   label: string
   value: string | number
+  animate?: boolean
   tone?: string
   hint?: string
 }) {
-  const { icon: Icon, label, value, tone = 'text-cyber-text-primary', hint } = props
+  const { icon: Icon, label, value, animate, tone = 'text-cyber-text-primary', hint } = props
   return (
     <div className="flex items-center gap-2.5 px-3 py-1.5" title={hint}>
       <Icon className="h-3.5 w-3.5 text-cyber-text-muted" />
       <div className="leading-tight">
-        <div className={`text-[13px] font-semibold tabular-nums ${tone}`}>{value}</div>
+        <div className={`text-[13px] font-semibold tabular-nums ${tone}`}>
+          {animate && typeof value === 'number' ? <AnimatedNumber value={value} /> : value}
+        </div>
         <div className="text-[10px] text-cyber-text-muted">{label}</div>
       </div>
     </div>
@@ -63,14 +67,14 @@ export function StatBar() {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyber-border-subtle bg-cyber-bg-panel px-2 py-1">
+    <div className="cyber-panel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyber-border-subtle bg-cyber-bg-panel px-2 py-1">
       <div className="flex flex-wrap items-center divide-x divide-cyber-border-subtle">
-        <Stat icon={Activity} label="运行 / 闸门" value={`${running.length} / ${gate}`} tone="text-cyber-neon-green" />
-        <Stat icon={Loader2} label="排队" value={queued.length} />
-        <Stat icon={CircleCheck} label="已采集" value={items} tone="text-cyber-text-primary" hint="各任务累计抓取的内容条数" />
-        <Stat icon={CircleCheck} label="评论" value={comments} />
-        <Stat icon={CircleSlash} label="失败" value={failed} tone={failed ? 'text-rose-500' : undefined} />
-        <Stat icon={ShieldAlert} label="风控" value={risks} tone={risks ? 'text-amber-500' : undefined} />
+        <Stat icon={Activity} label="运行 / 闸门" value={`${running.length} / ${gate}`} tone="text-cyber-neon-green glow-text-green" />
+        <Stat icon={Loader2} label="排队" value={queued.length} animate />
+        <Stat icon={CircleCheck} label="已采集" value={items} animate tone="text-cyber-text-primary" hint="各任务累计抓取的内容条数" />
+        <Stat icon={CircleCheck} label="评论" value={comments} animate />
+        <Stat icon={CircleSlash} label="失败" value={failed} animate tone={failed ? 'text-rose-500' : undefined} />
+        <Stat icon={ShieldAlert} label="风控" value={risks} animate tone={risks ? 'text-amber-500' : undefined} />
         <Stat icon={Gauge} label="最长运行" value={running.length ? formatSeconds(elapsed) : '—'} />
       </div>
 

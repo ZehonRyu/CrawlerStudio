@@ -206,11 +206,33 @@
   background-attachment: fixed;
 }
 
+/* Dark only: fine blueprint grid + slow drifting ambient light */
 .dark .cyber-grid {
   background-image:
-    radial-gradient(60rem 36rem at 10% -12%, rgb(var(--cyber-neon-cyan) / 0.14), transparent 60%),
-    radial-gradient(46rem 30rem at 94% -4%, rgb(var(--cyber-neon-purple) / 0.12), transparent 62%),
-    radial-gradient(40rem 26rem at 52% 112%, rgb(var(--cyber-neon-cyan) / 0.07), transparent 60%);
+    linear-gradient(rgb(var(--cyber-neon-cyan) / 0.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--cyber-neon-cyan) / 0.038) 1px, transparent 1px),
+    radial-gradient(60rem 36rem at 10% -12%, rgb(var(--cyber-neon-cyan) / 0.10), transparent 60%),
+    radial-gradient(46rem 30rem at 94% -4%, rgb(var(--cyber-neon-purple) / 0.10), transparent 62%);
+  background-size: 36px 36px, 36px 36px, auto, auto;
+  background-attachment: fixed;
+}
+
+.dark .cyber-grid::before {
+  content: '';
+  position: fixed;
+  inset: -18%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(36rem 26rem at 22% 18%, rgb(var(--cyber-neon-cyan) / 0.11), transparent 62%),
+    radial-gradient(32rem 24rem at 82% 24%, rgb(var(--cyber-neon-purple) / 0.10), transparent 60%),
+    radial-gradient(30rem 22rem at 52% 88%, rgb(var(--cyber-neon-pink) / 0.05), transparent 60%);
+  animation: ambientDrift 26s ease-in-out infinite alternate;
+}
+
+@keyframes ambientDrift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  100% { transform: translate3d(2%, 2%, 0) scale(1.06); }
 }
 
 /* ============================
@@ -254,7 +276,7 @@
 }
 
 /* ============================
-   Glow helpers (kept subtle on purpose)
+   Glow helpers (light stays calm, dark gets the neon edge)
    ============================ */
 .glow-text-cyan,
 .glow-text-pink,
@@ -262,12 +284,31 @@
   text-shadow: none;
 }
 
+.dark .glow-text-cyan {
+  color: rgb(var(--cyber-neon-cyan));
+  text-shadow: 0 0 16px rgb(var(--cyber-neon-cyan) / 0.45);
+}
+.dark .glow-text-pink {
+  color: rgb(var(--cyber-neon-pink));
+  text-shadow: 0 0 16px rgb(var(--cyber-neon-pink) / 0.45);
+}
+.dark .glow-text-green {
+  color: rgb(var(--cyber-neon-green));
+  text-shadow: 0 0 16px rgb(var(--cyber-neon-green) / 0.45);
+}
+
 .glow-cyan { box-shadow: 0 10px 26px -10px rgb(var(--cyber-neon-cyan) / 0.45); }
 .glow-pink { box-shadow: 0 10px 26px -10px rgb(var(--cyber-neon-pink) / 0.45); }
 .glow-green { box-shadow: 0 10px 26px -10px rgb(var(--cyber-neon-green) / 0.45); }
 
+/* Fine top highlight gives dark panels a machined edge */
+.dark .ui-card,
+.dark .cyber-panel {
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgb(255 255 255 / 0.045);
+}
+
 /* ============================
-   Micro interactions
+   Micro interactions (dark only)
    ============================ */
 .card-scan {
   position: relative;
@@ -276,6 +317,109 @@
 
 .card-scan::after {
   display: none;
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(var(--cyber-neon-cyan) / 0.10), transparent);
+  transform: skewX(-18deg);
+}
+
+.dark .card-scan::after {
+  display: block;
+  animation: cardSweep 4.2s ease-in-out infinite;
+}
+
+.dark .card-scan-idle::after {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.dark .card-scan-idle:hover::after {
+  animation: cardSweep 1.5s ease-in-out infinite;
+  opacity: 1;
+}
+
+@keyframes cardSweep {
+  0% { left: -60%; }
+  58%, 100% { left: 130%; }
+}
+
+/* Running card: rotating conic light along the 1px border */
+@property --beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.dark .cyber-live-card {
+  border-color: rgb(var(--cyber-neon-cyan) / 0.4);
+  box-shadow:
+    0 0 0 1px rgb(var(--cyber-neon-cyan) / 0.1),
+    0 14px 36px -20px rgb(var(--cyber-neon-cyan) / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.dark .cyber-live-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 225deg,
+    rgb(var(--cyber-neon-cyan) / 0.9) 295deg,
+    rgb(var(--cyber-neon-purple) / 0.65) 325deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: beamSpin 4.5s linear infinite;
+}
+
+@keyframes beamSpin {
+  to { --beam-angle: 360deg; }
+}
+
+/* One-shot scan sweep when a task starts */
+.scan-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-sweep::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30%;
+  height: 30%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(var(--cyber-neon-cyan) / 0.22), transparent);
+  animation: scanSweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes scanSweep {
+  to { top: 110%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark .cyber-grid::before,
+  .dark .card-scan::after,
+  .dark .cyber-live-card::before,
+  .scan-sweep::before {
+    animation: none !important;
+  }
 }
 
 .cursor-blink {

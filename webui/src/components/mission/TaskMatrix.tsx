@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Download, Inbox, Layers } from 'lucide-react'
+import { Inbox, Layers } from 'lucide-react'
 import { useTaskStore } from '@/store/taskStore'
 import { downloadUrl, tasksApi } from '@/lib/api'
 import { TaskCard } from './TaskCard'
@@ -23,7 +23,7 @@ export function TaskMatrix() {
   })
 
   return (
-    <section className="flex min-h-0 flex-col rounded-xl border border-cyber-border-subtle bg-cyber-bg-panel/60">
+    <section className="cyber-panel flex min-h-0 flex-col rounded-xl border border-cyber-border-subtle bg-cyber-bg-panel/60">
       <header className="flex flex-shrink-0 items-center justify-between border-b border-cyber-border-subtle px-3 py-2">
         <div className="flex items-center gap-2">
           <Layers className="h-3.5 w-3.5 text-cyber-text-muted" />
@@ -35,13 +35,20 @@ export function TaskMatrix() {
         <div className="flex items-center gap-1.5">
           <span className="text-[10px] text-cyber-text-muted">点击卡片切换右侧现场画面</span>
           {list.length > 0 && (
-            <button
-              onClick={() => void downloadUrl(tasksApi.exportAllUrl('csv'), '采集任务总览.csv')}
-              title="把当前所有任务的编号/关键词/状态/计数导出成一张 CSV 台账"
-              className="rounded-md p-1 text-cyber-text-muted transition-colors hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary"
+            <select
+              value=""
+              onChange={(e) => {
+                const fmt = e.target.value as 'csv' | 'xlsx' | 'json'
+                if (fmt) void downloadUrl(tasksApi.exportAllUrl(fmt), `采集任务总览.${fmt}`)
+              }}
+              title="导出所有任务的汇总台账（xlsx 含汇总 / 事件时间线 / 风控异常三张表）"
+              className="h-6 rounded-md border border-cyber-border-subtle bg-cyber-bg-tertiary px-1 text-[10px] text-cyber-text-secondary outline-none focus:border-cyber-neon-cyan/60"
             >
-              <Download className="h-3 w-3" />
-            </button>
+              <option value="">导出台账</option>
+              <option value="csv">CSV</option>
+              <option value="xlsx">Excel (.xlsx)</option>
+              <option value="json">JSON</option>
+            </select>
           )}
         </div>
       </header>

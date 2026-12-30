@@ -1,6 +1,9 @@
-﻿import type { MouseEvent } from 'react'
-import { Focus, Square, MonitorPlay, Download } from 'lucide-react'
+﻿import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Copy, Focus, Square, MonitorPlay } from 'lucide-react'
+import { toast } from 'sonner'
 import { useTaskStore } from '@/store/taskStore'
+import { useCrawlerStore } from '@/store/crawlerStore'
+import { useUiStore } from '@/store/uiStore'
 import { tasksApi, downloadUrl } from '@/lib/api'
 import { formatElapsed, platformMeta, stateMeta } from '@/lib/mission'
 import type { TaskSummary } from '@/types/crawler'
@@ -15,12 +18,30 @@ export function TaskCard({ task, focused, nowMs }: TaskCardProps) {
   const frames = useTaskStore((s) => s.frames)
   const setFocused = useTaskStore((s) => s.setFocused)
   const pendingQr = useTaskStore((s) => s.pendingQr)
+  const updateConfig = useCrawlerStore((s) => s.updateConfig)
+  const setConfigCollapsed = useUiStore((s) => s.setConfigCollapsed)
 
   const platform = platformMeta(task.platform)
   const state = stateMeta(task.state)
   const frame = frames[task.id]
   const needsLogin = Boolean(pendingQr[task.id])
   const active = task.state === 'running' || task.state === 'queued' || task.state === 'stopping'
+  const isLive = task.state === 'running'
+
+  // 状态切到 running 的瞬间扫过一道光线（只播一次）
+  const prevState = useRef(task.state)
+  const [sweepKey, setSweepKey] = useState(0)
+  useEffect(() => {
+    if (prevState.current !== 'running' && task.state === 'running') {
+      setSweepKey(Date.now())
+    }
+    prevState.current = task.state
+  }, [task.state])
+  useEffect(() => {
+    if (!sweepKey) return
+    const timer = window.setTimeout(() => setSweepKey(0), 950)
+    return () => window.clearTimeout(timer)
+  }, [sweepKey])
 
   const stop = async (event: MouseEvent) => {
     event.stopPropagation()
@@ -31,20 +52,37 @@ export function TaskCard({ task, focused, nowMs }: TaskCardProps) {
     }
   }
 
-  const exportReport = async (event: MouseEvent) => {
+  const cloneToConfig = (event: MouseEvent) => {
     event.stopPropagation()
-    await downloadUrl(tasksApi.exportUrl(task.id, 'md'), `${task.id}_报告.md`)
+    updateConfig({
+      platform: task.platform,
+      crawler_type: task.crawler_type,
+      ...(task.crawler_type === 'search' ? { keywords: task.keyword } : {}),
+    })
+    setConfigCollapsed(false)
+    toast.success(`已回填 ${task.id} 的平台 / 模式 / 关键词，可按需调整后启动新任务`)
   }
 
   return (
     <div
       onClick={() => setFocused(task.id)}
       className={`group relative flex cursor-pointer flex-col gap-2.5 rounded-xl border bg-cyber-bg-panel p-3 transition-colors ${
+        isLive ? 'card-scan cyber-live-card' : 'card-scan card-scan-idle'
+      } ${
         focused
           ? 'border-cyber-neon-cyan/45'
           : 'border-cyber-border-subtle hover:border-cyber-neon-cyan/25'
       }`}
     >
+      {/* 平台色左边条：7 个平台一眼区分 */}
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute inset-y-2.5 left-0 w-[3px] rounded-r-full ${platform.dot} ${
+          isLive ? `${platform.glow} opacity-100` : 'opacity-60'
+        }`}
+      />
+      {sweepKey > 0 && <span key={sweepKey} aria-hidden className="scan-sweep pointer-events-none absolute inset-0 rounded-xl" />}
+
       {/* 头部：平台 / 任务号 / 状态 */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -53,25 +91,40 @@ export function TaskCard({ task, focused, nowMs }: TaskCardProps) {
           </span>
           <span className="truncate font-mono text-[11px] text-cyber-text-muted">{task.id}</span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center justify-end gap-1">
           <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] ring-1 ring-inset ${state.chip}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${state.dot}`} />
             {state.label}
           </span>
-          <button
-            onClick={exportReport}
-            className="rounded-md p-1 text-cyber-text-muted transition-colors hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary"
-            title="导出这个任务的报告（Markdown：参数 + 计数 + 事件时间线）"
+          <select
+            value=""
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => {
+              const fmt = e.target.value as 'md' | 'xlsx' | 'json'
+              if (fmt) void downloadUrl(tasksApi.exportUrl(task.id, fmt), `${task.id}_报告.${fmt}`)
+            }}
+            title="导出这个任务的报告（含事件时间线与风控异常）"
+            className="h-7 cursor-pointer rounded-md border border-cyber-border-subtle bg-cyber-bg-tertiary px-1.5 text-[11px] text-cyber-text-secondary outline-none transition-colors hover:border-cyber-neon-cyan/40 hover:text-cyber-neon-cyan focus:border-cyber-neon-cyan/60"
           >
-            <Download className="h-3 w-3" />
+            <option value="">报告</option>
+            <option value="md">Markdown</option>
+            <option value="xlsx">Excel (.xlsx)</option>
+            <option value="json">JSON</option>
+          </select>
+          <button
+            onClick={cloneToConfig}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-cyber-text-muted transition-colors hover:bg-cyber-bg-tertiary hover:text-cyber-neon-cyan"
+            title="把该任务的平台 / 模式 / 关键词回填到配置区，再跑一次"
+          >
+            <Copy className="h-3.5 w-3.5" />
           </button>
           {active && (
             <button
               onClick={stop}
-              className="rounded-md p-1 text-cyber-text-muted transition-colors hover:bg-rose-500/10 hover:text-rose-500"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-cyber-text-muted transition-colors hover:bg-rose-500/10 hover:text-rose-500"
               title="停止这个任务（保留已抓数据）"
             >
-              <Square className="h-3 w-3 fill-current" />
+              <Square className="h-3.5 w-3.5 fill-current" />
             </button>
           )}
         </div>
@@ -116,10 +169,12 @@ export function TaskCard({ task, focused, nowMs }: TaskCardProps) {
         </div>
       </div>
 
-      {/* 进度条：只表达"进行到哪"，不做动画特效 */}
+      {/* 进度条：暗色下运行中带平台色微光 */}
       <div className="h-1 w-full overflow-hidden rounded-full bg-cyber-bg-tertiary">
         <div
-          className={`h-full rounded-full ${task.state === 'failed' ? 'bg-rose-500' : task.state === 'aborted' ? 'bg-amber-500' : platform.bar}`}
+          className={`h-full rounded-full transition-[width] duration-500 ${
+            task.state === 'failed' ? 'bg-rose-500' : task.state === 'aborted' ? 'bg-amber-500' : platform.bar
+          } ${isLive ? platform.glow : ''}`}
           style={{ width: `${Math.max(2, Math.min(100, task.progress))}%` }}
         />
       </div>

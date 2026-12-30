@@ -6,7 +6,7 @@ export function MainContent() {
   useLogWebSocket()
 
   return (
-    <main className="flex min-h-0 flex-1 flex-col overflow-hidden relative z-10">
+    <main className="relative z-10 flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <MissionControl />
     </main>
   )

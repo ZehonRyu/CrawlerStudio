@@ -4,15 +4,27 @@ import { Sidebar } from '@/components/layout/Sidebar'
 import { MainContent } from '@/components/layout/MainContent'
 import { CrawlerConfigPanel } from '@/components/config/CrawlerConfigPanel'
 import { EnvironmentCheck, isEnvChecked } from '@/components/env/EnvironmentCheck'
+import { BrowserGuard } from '@/components/env/BrowserGuard'
 import { LicenseDisclaimer, isLicenseAccepted } from '@/components/license/LicenseDisclaimer'
+import { useUiStore } from '@/store/uiStore'
+import { useHotkeys } from '@/hooks/useHotkeys'
 
 function App() {
+  useHotkeys()
+
   // Initialize by checking localStorage if license has been accepted
   const [licenseAccepted, setLicenseAccepted] = useState(() => isLicenseAccepted())
   // Initialize by checking localStorage if env check has passed
   const [envChecked, setEnvChecked] = useState(() => isEnvChecked())
   // State for showing disclaimer manually
   const [showDisclaimer, setShowDisclaimer] = useState(false)
+
+  const focusMode = useUiStore((state) => state.focusMode)
+  const configCollapsed = useUiStore((state) => state.configCollapsed)
+  const setConfigCollapsed = useUiStore((state) => state.setConfigCollapsed)
+
+  // 配置面板展开时不再做局部限高裁剪，改为整页滚动，避免内容被切掉看不懂也点不到
+  const configExpanded = !focusMode && !configCollapsed
 
   const handleEnvCheckComplete = () => {
     setEnvChecked(true)
@@ -28,7 +40,11 @@ function App() {
   }
 
   return (
-    <div className="cyber-grid relative flex h-screen flex-col overflow-hidden">
+    <div
+      className={`cyber-grid relative flex flex-col ${
+        configExpanded ? 'min-h-screen' : 'h-screen overflow-hidden'
+      }`}
+    >
       {/* License Disclaimer Modal - Shows first or when triggered */}
       {(!licenseAccepted || showDisclaimer) && (
         <LicenseDisclaimer
@@ -45,20 +61,37 @@ function App() {
       {/* Top Navigation */}
       <Sidebar onShowDisclaimer={handleShowDisclaimer} />
 
-      {/* Main Area */}
-      <div className="relative z-10 min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex min-h-full w-full max-w-[1480px] flex-col gap-5 px-4 pb-8 pt-5 md:px-7 md:pt-6">
-          {/* Config Panel - Primary Action Area */}
-          <div className="shrink-0">
-            <CrawlerConfigPanel />
-          </div>
+      {/* Main Area: 配置折叠时固定一屏；展开时整页滚动，内容不被裁剪 */}
+      <main
+        className={`relative z-10 flex-1 ${
+          configExpanded ? '' : 'min-h-0 overflow-hidden'
+        }`}
+      >
+        <div
+          className={`mx-auto flex w-full flex-col gap-3 px-4 pb-4 pt-3 md:px-7 ${
+            configExpanded ? '' : 'h-full'
+          } ${
+            focusMode ? 'max-w-[1920px]' : 'max-w-[1680px]'
+          }`}
+        >
+          {!focusMode && <BrowserGuard />}
 
-          {/* Console */}
-          <div className="flex min-h-[400px] flex-1 flex-col">
+          {!focusMode && (
+            <div className="relative flex-shrink-0">
+              <CrawlerConfigPanel
+                collapsed={configCollapsed}
+                onToggleCollapsed={setConfigCollapsed}
+              />
+            </div>
+          )}
+
+          <div
+            className={`flex flex-col ${configExpanded ? 'min-h-[60vh]' : 'min-h-0 flex-1'}`}
+          >
             <MainContent />
           </div>
         </div>
-      </div>
+      </main>
 
       {/* Toast notifications */}
       <Toaster

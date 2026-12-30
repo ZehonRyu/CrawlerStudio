@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileJson, FileSpreadsheet, FileText, Download, Eye } from 'lucide-react'
+import { FileJson, FileSpreadsheet, FileText, Download, Eye, Sheet } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -43,6 +43,7 @@ export function FileCard({ file }: FileCardProps) {
   const isPreviewable = ['json', 'jsonl', 'csv', 'xlsx', 'xls', 'md', 'txt'].includes(
     file.type.toLowerCase()
   )
+  const canExportExcel = ['json', 'jsonl', 'csv', 'xlsx', 'xls'].includes(file.type.toLowerCase())
   const platform = file.platform ? platformMeta(file.platform) : null
 
   return (
@@ -98,6 +99,23 @@ export function FileCard({ file }: FileCardProps) {
                 >
                   <Eye className="mr-1 h-3 w-3" />
                   {t('file.preview')}
+                </Button>
+              )}
+              {canExportExcel && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2 text-[11px] text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-600 dark:text-emerald-400"
+                  title="转成带表头样式、冻结首行和筛选的规范化 Excel"
+                  onClick={() =>
+                    void downloadUrl(
+                      dataApi.getExportUrl(file.path, 'xlsx'),
+                      `${file.name.replace(/\.[^.]+$/, '')}.xlsx`
+                    )
+                  }
+                >
+                  <Sheet className="mr-1 h-3 w-3" />
+                  Excel
                 </Button>
               )}
               <Button

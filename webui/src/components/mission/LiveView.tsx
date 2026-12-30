@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Expand, MonitorPlay, QrCode, Square, Loader2 } from 'lucide-react'
-import { useTaskStore } from '@/store/taskStore'
+import { Expand, MonitorPlay, Pause, Play, QrCode, Square, Loader2 } from 'lucide-react'
+import { useTaskStore, type FrameState } from '@/store/taskStore'
 import { tasksApi } from '@/lib/api'
 import { formatElapsed, platformMeta, stateMeta } from '@/lib/mission'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
@@ -17,12 +17,16 @@ export function LiveView() {
 
   const [zoomOpen, setZoomOpen] = useState(false)
   const [qrOpen, setQrOpen] = useState(false)
+  const [frozenFrame, setFrozenFrame] = useState<FrameState | null>(null)
   const [, setTick] = useState(0)
 
   useEffect(() => {
     const timer = setInterval(() => setTick((v) => v + 1), 1000)
     return () => clearInterval(timer)
   }, [])
+
+  // 切换观察任务时自动解除定格
+  useEffect(() => setFrozenFrame(null), [focusedTaskId])
 
   const qrTaskId = Object.keys(pendingQr).find((id) => tasks[id]) ?? null
   const pendingKey = Object.keys(pendingQr).sort().join(',')
@@ -34,6 +38,8 @@ export function LiveView() {
 
   const task = focusedTaskId ? tasks[focusedTaskId] : undefined
   const frame = focusedTaskId ? frames[focusedTaskId] : undefined
+  const viewFrame = frozenFrame ?? frame
+  const frameAge = viewFrame ? Math.max(0, Math.floor(Date.now() / 1000 - viewFrame.ts)) : 0
 
   const stop = async () => {
     if (!task) return
@@ -48,7 +54,7 @@ export function LiveView() {
   const state = task ? stateMeta(task.state) : null
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-cyber-border-subtle bg-cyber-bg-panel">
+    <section className="cyber-panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-cyber-border-subtle bg-cyber-bg-panel">
       <header className="flex flex-shrink-0 flex-wrap items-center justify-between gap-2 border-b border-cyber-border-subtle px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <MonitorPlay className="h-3.5 w-3.5 flex-shrink-0 text-cyber-text-muted" />
@@ -88,55 +94,71 @@ export function LiveView() {
             </select>
           )}
           <button
+            onClick={() => setFrozenFrame(frozenFrame ? null : frame ?? null)}
+            disabled={!frame}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:opacity-35 ${
+              frozenFrame
+                ? 'bg-cyber-neon-cyan/15 text-cyber-neon-cyan'
+                : 'text-cyber-text-muted hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary'
+            }`}
+            title={frozenFrame ? '继续实时刷新画面' : '定格当前帧（扫码或排查细节时很有用）'}
+          >
+            {frozenFrame ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+          </button>
+          <button
             onClick={() => setQrOpen(true)}
             disabled={!qrTaskId}
-            className={`rounded-md p-1.5 transition-colors disabled:opacity-35 ${
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:opacity-35 ${
               qrTaskId
                 ? 'bg-amber-500/10 text-amber-600 hover:bg-amber-500/15 dark:text-amber-400'
                 : 'text-cyber-text-muted'
             }`}
             title={qrTaskId ? '有任务在等待扫码，点开二维码' : '当前没有任务需要扫码'}
           >
-            <QrCode className="h-3.5 w-3.5" />
+            <QrCode className="h-4 w-4" />
           </button>
           <button
             onClick={() => setZoomOpen(true)}
-            disabled={!frame}
-            className="rounded-md p-1.5 text-cyber-text-muted transition-colors hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary disabled:opacity-35"
+            disabled={!viewFrame}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-cyber-text-muted transition-colors hover:bg-cyber-bg-tertiary hover:text-cyber-text-primary disabled:opacity-35"
             title="放大画面"
           >
-            <Expand className="h-3.5 w-3.5" />
+            <Expand className="h-4 w-4" />
           </button>
           {task && (task.state === 'running' || task.state === 'stopping') && (
             <button
               onClick={stop}
-              className="rounded-md p-1.5 text-cyber-text-muted transition-colors hover:bg-rose-500/10 hover:text-rose-500"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-cyber-text-muted transition-colors hover:bg-rose-500/10 hover:text-rose-500"
               title="停止该任务"
             >
-              <Square className="h-3.5 w-3.5 fill-current" />
+              <Square className="h-4 w-4 fill-current" />
             </button>
           )}
         </div>
       </header>
 
-      <div className="relative min-h-0 flex-1 bg-cyber-bg-tertiary p-2">
-        {frame ? (
+      <div className="cyber-panel relative min-h-0 flex-1 bg-cyber-bg-tertiary p-2">
+        {viewFrame ? (
           <>
             <img
-              src={frame.src}
+              src={viewFrame.src}
               alt="任务浏览器实时画面"
-              className="h-full w-full rounded-md object-contain ring-1 ring-black/10 dark:ring-white/10"
+              className={`h-full w-full rounded-md object-contain ring-1 ring-black/10 dark:ring-white/10 ${
+                frozenFrame ? 'opacity-90 saturate-75' : ''
+              }`}
             />
-            <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-white/90">
-              <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
-              LIVE · 约 0.6s/帧 · {frame.w}×{frame.h}
+            <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded border border-white/10 bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm">
+              <span className={`h-1.5 w-1.5 rounded-full ${frozenFrame ? 'bg-sky-400' : 'animate-pulse bg-red-400'}`} />
+              {frozenFrame ? 'FROZEN · 已定格' : `LIVE · 约 0.6s/帧 · 延迟 ${frameAge}s`}
+              <span className="text-white/55">{viewFrame.w}×{viewFrame.h}</span>
+              {platform && <span className={`h-1.5 w-1.5 rounded-full ${platform.dot}`} />}
             </div>
             {task && pendingQr[task.id] && (
               <button
                 onClick={() => setQrOpen(true)}
                 className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-amber-500/95 py-1.5 text-[11px] font-medium text-white"
               >
-                <QrCode className="h-3.5 w-3.5" />
+                <QrCode className="h-4 w-4" />
                 该任务正在等待扫码登录 · 点击在界面内扫码
               </button>
             )}
@@ -175,14 +197,14 @@ export function LiveView() {
             ? `CDP :${task.cdp_port || '—'} · 已运行 ${formatElapsed(task.started_at, task.ended_at)}`
             : 'CDP 端口按任务独立分配，多开不互抢浏览器'}
         </span>
-        <span>{frame ? `最后更新 ${Math.max(0, Math.floor(Date.now() / 1000 - frame.ts))}s 前` : '无画面'}</span>
+        <span>{viewFrame ? `${frozenFrame ? '定格于' : '最后更新'} ${frameAge}s 前` : '无画面'}</span>
       </footer>
 
       <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
         <DialogContent className="max-w-[92vw]">
           <DialogTitle className="sr-only">现场画面（放大）</DialogTitle>
           <div className="overflow-hidden rounded-lg border border-cyber-border-subtle bg-cyber-bg-secondary">
-            {frame && <img src={frame.src} alt="放大后的现场画面" className="max-h-[80vh] w-full object-contain" />}
+            {viewFrame && <img src={viewFrame.src} alt="放大后的现场画面" className="max-h-[80vh] w-full object-contain" />}
           </div>
         </DialogContent>
       </Dialog>

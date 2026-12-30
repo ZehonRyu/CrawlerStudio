@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { LogEntry, CrawlerConfig } from '@/types/crawler'
+import { loadSavedConfig, saveCurrentConfig } from '@/lib/presets'
 
 interface CrawlerState {
   // Status
@@ -46,22 +47,6 @@ function saveClearedLogIdToStorage(id: number | null): void {
   }
 }
 
-const defaultConfig: CrawlerConfig = {
-  platform: 'bili',
-  login_type: 'qrcode',
-  crawler_type: 'search',
-  keywords: '',
-  specified_ids: '',
-  creator_ids: '',
-  start_page: 1,
-  enable_comments: true,
-  enable_sub_comments: false,
-  enable_media: false,
-  save_option: 'json',
-  cookies: '',
-  headless: false,
-}
-
 export const useCrawlerStore = create<CrawlerState>((set, get) => ({
   status: 'idle',
   platform: null,
@@ -69,7 +54,7 @@ export const useCrawlerStore = create<CrawlerState>((set, get) => ({
   startedAt: null,
   logs: [],
   clearedAfterLogId: getClearedLogIdFromStorage(), // 从 localStorage 初始化
-  config: defaultConfig,
+  config: loadSavedConfig(),
 
   setStatus: (status) => {
     set({ status })
@@ -140,9 +125,11 @@ export const useCrawlerStore = create<CrawlerState>((set, get) => ({
   },
 
   updateConfig: (config) =>
-    set((state) => ({
-      config: { ...state.config, ...config },
-    })),
+    set((state) => {
+      const next = { ...state.config, ...config }
+      saveCurrentConfig(next)
+      return { config: next }
+    }),
 
   reset: () =>
     set({
