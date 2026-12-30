@@ -23,7 +23,23 @@
 | 贴吧 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 知乎 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-## 快速开始
+## 下载安装（不用配环境）
+
+不想折腾 Python / Node？直接下免安装包，解压双击就能用。打开 [Releases](https://github.com/ZehonRyu/CrawlerStudio/releases/latest) 按你的系统选：
+
+| 你的电脑 | 下载哪个文件 |
+| --- | --- |
+| Mac（Apple Silicon，M1 / M2 / M3 / M4） | `CrawlerStudio-macOS-arm64.zip` |
+| Mac（Intel 芯片） | 暂未提供，请按下方"快速开始"在本机运行 |
+| Windows 10 / 11（64 位） | `CrawlerStudio-win-x64.zip` |
+
+- **macOS**：解压后双击 `Crawler Studio.app`。若提示"无法验证开发者"，右键 → 打开 → 再点"打开"。包为 ad-hoc 签名，未做苹果公证。
+- **Windows**：解压后双击 `Crawler Studio.exe`。若被 SmartScreen 拦截，点"更多信息"→"仍要运行"。
+- 每次启动会自动挑空闲端口并打开浏览器界面，不会和你其他程序抢端口。
+- 包内自带 Python 运行时、依赖和已构建前端。抓数据需要浏览器内核，程序优先用你已装的 Chrome / Edge，一个都没有时界面顶部会给一键下载（走国内镜像，约 600MB）。
+- 数据目录：macOS `~/Library/Application Support/CrawlerStudio/`，Windows `%LOCALAPPDATA%\CrawlerStudio\`。
+
+## 快速开始（从源码运行）
 
 ### 1. 环境要求
 
