@@ -6,6 +6,7 @@ import os
 import random
 from asyncio import Task
 from typing import Dict, List, Optional
+from browser_env import launch_browser as pw_launch_browser, launch_persistent as pw_launch_persistent
 
 from playwright.async_api import (
     BrowserContext,
@@ -411,7 +412,8 @@ class XiaoHongShuCrawler(AbstractCrawler):
             # feat issue #14
             # we will save login state to avoid login every time
             user_data_dir = os.path.join(os.getcwd(), "browser_data", config.USER_DATA_DIR % config.PLATFORM)  # type: ignore
-            browser_context = await chromium.launch_persistent_context(
+            browser_context = await pw_launch_persistent(
+                chromium,
                 user_data_dir=user_data_dir,
                 accept_downloads=True,
                 headless=headless,
@@ -424,7 +426,7 @@ class XiaoHongShuCrawler(AbstractCrawler):
             )
             return browser_context
         else:
-            browser = await chromium.launch(headless=headless, proxy=playwright_proxy)  # type: ignore
+            browser = await pw_launch_browser(chromium, headless=headless, proxy=playwright_proxy)  # type: ignore
             browser_context = await browser.new_context(viewport={"width": 1920, "height": 1080}, user_agent=user_agent)
             return browser_context
 

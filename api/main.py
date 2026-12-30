@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 # Crawler Studio · 仅供学习与研究使用，详细条款见项目根目录 LICENSE。
 
-"""
-MediaCrawler WebUI API Server
-Start command: uvicorn api.main:app --port 8080 --reload
-Or: python -m api.main
+"""Crawler Studio API Server.
+
+Start command: python -m api.main
+Dev reload:    uvicorn api.main:app --port 8080 --reload
 """
 import asyncio
 import os
@@ -17,9 +17,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from .routers import crawler_router, data_router, websocket_router
+from .routers import crawler_router, data_router, system_router, websocket_router
 
-# Project root directory (used for running subprocesses like uv run main.py)
+# Project root directory (used for environment checks and crawler subprocesses)
 PROJECT_ROOT = Path(__file__).parent.parent
 
 app = FastAPI(
@@ -48,6 +48,7 @@ app.add_middleware(
 # Register routers
 app.include_router(crawler_router, prefix="/api")
 app.include_router(data_router, prefix="/api")
+app.include_router(system_router, prefix="/api")
 app.include_router(websocket_router, prefix="/api")
 
 
@@ -196,4 +197,8 @@ if os.path.exists(WEBUI_DIR):
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8080)
+    uvicorn.run(
+        app,
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "8080")),
+    )
