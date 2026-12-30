@@ -231,6 +231,90 @@ async def download_file(file_path: str):
                         media_type="application/octet-stream")
 
 
+def _read_records(full_path: Path, limit: int) -> tuple[List[Dict[str, Any]], List[str]]:
+    """把 data/ 下的 jsonl / json / csv / xlsx 统一读成记录列表，供规范化导出复用。"""
+    import csv
+    import json
+
+    suffix = full_path.suffix.lower()
+    rows: List[Dict[str, Any]] = []
+    columns: List[str] = []
+
+    if suffix == ".jsonl":
+        with open(full_path, "r", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if limit > 0 and len(rows) >= limit:
+                    break
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    item = json.loads(line)
+                except json.JSONDecodeError:
+                    item = {"_raw": line[:500]}
+                rows.append(item if isinstance(item, dict) else {"value": item})
+        for row in rows:
+            for key in row:
+                if key not in columns:
+                    columns.append(key)
+    elif suffix == ".json":
+        with open(full_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        items = data if isinstance(data, list) else [data]
+        for item in items[:limit] if limit > 0 else items:
+            rows.append(item if isinstance(item, dict) else {"value": item})
+        for row in rows:
+            for key in row:
+                if key not in columns:
+                    columns.append(key)
+    elif suffix == ".csv":
+        with open(full_path, "r", encoding="utf-8-sig", errors="replace") as f:
+            reader = csv.DictReader(f)
+            columns = list(reader.fieldnames or [])
+            for row in reader:
+                if limit > 0 and len(rows) >= limit:
+                    break
+                rows.append(dict(row))
+    elif suffix in (".xlsx", ".xls"):
+        import pandas as pd
+
+        df = pd.read_excel(full_path, nrows=limit if limit > 0 else None)
+        columns = [str(c) for c in df.columns]
+        rows = [
+            {str(k): v for k, v in rec.items()}
+            for rec in df.where(pd.notnull(df), None).to_dict(orient="records")
+        ]
+    else:
+        raise HTTPException(status_code=400, detail="Unsupported file type for export")
+
+    return rows, columns
+
+
+@router.get("/export/{file_path:path}")
+async def export_data_file(file_path: str, format: str = "xlsx", limit: int = 20000):
+    """把采集结果转成规范化 Excel / CSV 下载（带表头样式、冻结首行、筛选）。"""
+    from ..services import export_service
+
+    full_path = _resolve(file_path)
+    fmt = format.lower()
+    rows, columns = _read_records(full_path, max(0, limit))
+    stem = f"{full_path.stem}_{export_service.stamp()}"
+    safe_stem = export_service.safe_name(stem, 80)
+
+    if fmt == "csv":
+        return export_service.attachment(
+            export_service.records_csv(rows, columns),
+            f"{safe_stem}.csv",
+            "text/csv; charset=utf-8",
+        )
+
+    return export_service.attachment(
+        export_service.records_xlsx(rows, columns, sheet_title=full_path.stem),
+        f"{safe_stem}.xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+
 @router.get("/stats")
 async def get_data_stats():
     """数据概览：文件数 / 总大小 / 按平台 / 按类型 / 最新更新时间。"""
