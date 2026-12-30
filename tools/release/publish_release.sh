@@ -23,6 +23,7 @@ if [ -z "$TAG" ]; then
   exit 1
 fi
 
+SLUG="ZehonRyu/CrawlerStudio"
 OUT_DIR="$REPO_ROOT/dist_release"
 MAC_ZIP="$OUT_DIR/CrawlerStudio-macOS-arm64.zip"
 WIN_ZIP="$OUT_DIR/CrawlerStudio-win-x64.zip"
@@ -45,21 +46,19 @@ if [ -f "$WIN_ZIP" ]; then
   echo "本地已有 $WIN_ZIP"
 else
   echo "本地没有 win 包，从当前 Release 拉取（CI 跑完才有）"
-  gh release download "$TAG" -p "CrawlerStudio-win-x64.zip" -D "$OUT_DIR" || {
+  gh release download "$TAG" -R "$SLUG" -p "CrawlerStudio-win-x64.zip" -D "$OUT_DIR" || {
     echo "⚠️  没拿到 win 包，先只发 mac 包；CI 完成后重跑本脚本即可补齐"
   }
 fi
 
 step "3/4 上传资产到 Release $TAG"
-# gh 会给已存在的同名资产报错，先删掉再传，保证可重复执行
+# --clobber 覆盖同名资产，重复执行不会留下多份
 for f in "$MAC_ZIP" "$WIN_ZIP"; do
   [ -f "$f" ] || continue
-  name="$(basename "$f")"
-  gh release delete-asset "$TAG" "$name" -y >/dev/null 2>&1 || true
-  echo "上传 $name ($(du -h "$f" | cut -f1))"
-  gh release upload "$TAG" "$f" --clobber
+  echo "上传 $(basename "$f") ($(du -h "$f" | cut -f1))"
+  gh release upload "$TAG" "$f" -R "$SLUG" --clobber
 done
 
 step "4/4 完成"
-gh release view "$TAG" --json assets,url \
+gh release view "$TAG" -R "$SLUG" --json assets,url \
   --template '{{.url}}{{"\n"}}{{range .assets}}  - {{.name}} ({{.size}} bytes){{"\n"}}{{end}}'
