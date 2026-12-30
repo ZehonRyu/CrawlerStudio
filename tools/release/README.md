@@ -46,17 +46,26 @@ powershell -ExecutionPolicy Bypass -File tools\release\build_portable_win.ps1
 powershell -ExecutionPolicy Bypass -File tools\release\build_portable_win.ps1 -Lite
 ```
 
-## 走 CI 打包
+## 发版流程
+
+Windows 包走 CI，macOS 包本地构建后上传。一条命令搞定：
 
 ```bash
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.2.0 && git push origin v1.2.0   # CI 自动出 win 包并建 Release
+bash tools/release/publish_release.sh v1.2.0
 ```
 
-Release 里就会出现 zip，网站下载按钮直接指向
-`https://github.com/ZehonRyu/CrawlerStudio/releases/latest/download/CrawlerStudio-win-x64.zip`。
+脚本会：构建 mac 包 → 从 Release 补齐 win 包 → 删同名旧资产后重传 → 打印最终资产列表。
+加 `--skip-build` 可复用已有的 `dist_release` 产物。
 
-（macOS 包目前用 GitHub 的 macOS runner 也能跑同一套脚本，需要时补一个 job 即可。）
+**macOS 为什么不走 CI**：本仓库的 GitHub macOS runner 不会被分配执行器，job 提交后直接
+`cancelled`，连日志都不生成（Actions 日志接口返回 BlobNotFound）。所以 `.github/workflows/release-portable.yml`
+只保留 `build-windows` 一个 job，mac 包在 Apple Silicon 机器上本地构建。
+
+下载地址（README 与 Release 说明里都用这两个）：
+
+- macOS：`https://github.com/ZehonRyu/CrawlerStudio/releases/latest/download/CrawlerStudio-macOS-arm64.zip`
+- Windows：`https://github.com/ZehonRyu/CrawlerStudio/releases/latest/download/CrawlerStudio-win-x64.zip`
 
 ## 用户侧数据位置
 
