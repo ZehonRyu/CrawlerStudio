@@ -1,0 +1,52 @@
+name: 打包 Windows 免安装版
+
+# 打 tag（v1.0.0 这类）自动出包并挂到 Release，也可以手动点 Run workflow
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: webui/package-lock.json
+
+      - name: 构建前端
+        working-directory: webui
+        run: |
+          npm ci
+          npx vite build
+
+      - name: 打便携包（完整版）
+        shell: pwsh
+        run: ./tools/release/build_portable_win.ps1
+
+      - name: 打便携包（精简版）
+        shell: pwsh
+        run: ./tools/release/build_portable_win.ps1 -Lite -SkipWebUiCheck
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrawlerStudio-win-x64
+          path: dist_release/*.zip
+          retention-days: 14
+
+      - name: 挂到 GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist_release/*.zip
+          generate_release_notes: true

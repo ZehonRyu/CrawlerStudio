@@ -184,3 +184,8 @@ debug_tools
 
 database/*.db
 .omx/
+# 便携包构建中间产物与输出
+.release_cache/
+.release_stage/
+dist_release/
+dist_stage/
